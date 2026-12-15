@@ -1,23 +1,203 @@
 # Servidor de Aplicaciones Bajo Estrés
 
-Mini-proyecto de Sistemas Operativos — Universidad del Valle, Sede Tuluá.
-Cuatro contenedores Docker independientes sobre la red `red_estres`:
+**Mini-proyecto de Sistemas Operativos · Universidad del Valle · Sede Tuluá · 2026**
 
-| Contenedor | Servicio | URL |
-|---|---|---|
-| estres_app | Next.js 14 (dashboard y generador de carga) | http://localhost:3001 |
-| estres_postgres | PostgreSQL 16 | localhost:5433 |
-| estres_pgadmin | PgAdmin 4 | http://localhost:5050 |
-| estres_jupyter | JupyterLab (notebook de entrenamiento) | http://localhost:8888 |
+Este repositorio contiene un laboratorio reproducible para observar cómo compiten por los recursos de un sistema operativo dos cargas de trabajo: una aplicación web que genera actividad sobre Next.js y PostgreSQL, y un notebook de entrenamiento de una red neuronal con PyTorch.
 
-## Instalación
-1. `cp .env.example .env` y edita las claves.
-2. `docker compose up -d --build`
-3. Abre http://localhost:3001 y pulsa **Preparar base de datos** (una vez).
-4. Jupyter: http://localhost:8888/?token=<JUPYTER_TOKEN>; el notebook está en `work/`.
+> **Uso académico y local:** los mecanismos generan carga intencional. Ejecute el laboratorio únicamente en una máquina de pruebas bajo su control. No exponga los puertos del laboratorio a Internet ni reutilice estas credenciales en otros servicios.
+
+## Contenido
+
+- [Arquitectura](#arquitectura)
+- [Requisitos](#requisitos)
+- [Puesta en marcha](#puesta-en-marcha)
+- [Uso del laboratorio](#uso-del-laboratorio)
+- [Mecanismos de estrés](#mecanismos-de-estrés)
+- [Monitoreo](#monitoreo)
+- [Ejecución simultánea y recuperación](#ejecución-simultánea-y-recuperación)
+- [Estructura del repositorio](#estructura-del-repositorio)
+- [Entregables y documentación](#entregables-y-documentación)
+- [Solución de problemas](#solución-de-problemas)
+
+## Arquitectura
+
+El entorno se compone de cuatro servicios definidos en `docker-compose.yml`, conectados mediante la red Docker `red_estres`.
+
+| Servicio | Contenedor | Tecnología | Acceso desde el anfitrión |
+|---|---|---|---|
+| Aplicación de estrés | `estres_app` | Next.js 14, TypeScript y driver `pg` | [http://localhost:3001](http://localhost:3001) |
+| Base de datos | `estres_postgres` | PostgreSQL 16 | `localhost:5433` |
+| Administración de BD | `estres_pgadmin` | pgAdmin 4 | [http://localhost:5050](http://localhost:5050) |
+| Entrenamiento | `estres_jupyter` | JupyterLab y PyTorch | [http://localhost:8888](http://localhost:8888) |
+
+PostgreSQL conserva sus datos mediante el volumen `pg_data`; pgAdmin utiliza `pgadmin_data`. El notebook se monta desde `./notebooks` en `/home/jovyan/work` dentro del contenedor.
+
+## Requisitos
+
+- Linux o Windows con WSL 2.
+- Docker Engine y Docker Compose v2.
+- Conexión a Internet durante la primera descarga de imágenes y dependencias.
+- Memoria suficiente para el entrenamiento. El notebook del repositorio está ajustado a una resolución de imagen de 750 píxeles y `BATCH_SIZE=1`; aun así, cierre aplicaciones que no sean necesarias.
+- Puertos locales disponibles: 3001, 5433, 5050 y 8888.
+
+## Puesta en marcha
+
+1. Clonar el repositorio y entrar en su carpeta:
+
+   ```bash
+   git clone https://github.com/Alejo4107/MiniProyecto-Sistemas-Operativos-2026.git
+   cd MiniProyecto-Sistemas-Operativos-2026
+   ```
+
+2. Crear el archivo de configuración local:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Revise las variables de `.env` antes de iniciar. El archivo `.env` no se publica; `.env.example` contiene valores de laboratorio para facilitar una primera ejecución local. Cámbielos si el entorno lo requiere.
+
+3. Construir e iniciar los servicios:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+4. Verificar el estado de los contenedores:
+
+   ```bash
+   docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+   docker compose logs --tail=50
+   ```
+
+5. Abrir [http://localhost:3001](http://localhost:3001) y pulsar **Preparar base de datos** una sola vez. La operación crea las tablas de prueba y carga datos semilla (5.000 productos y 500.000 órdenes).
+
+6. Consultar el token de Jupyter en el archivo local `.env` y abrir [http://localhost:8888](http://localhost:8888). El notebook está disponible en la carpeta `work`.
+
+Para detener los servicios:
+
+```bash
+docker compose down
+```
+
+Para detenerlos y eliminar también los volúmenes con los datos persistentes (acción destructiva):
+
+```bash
+docker compose down -v
+```
+
+## Uso del laboratorio
+
+El dashboard presenta métricas generales y una tarjeta para cada mecanismo. Cada tarjeta permite configurar conexiones y duración, además de un parámetro específico cuando aplica. Use **Iniciar** y **Detener** para controlar cada mecanismo; **Detener todo** detiene los mecanismos de la aplicación.
+
+Antes de iniciar una prueba, prepare la base de datos y confirme que los servicios estén saludables. Comience con parámetros moderados y aumente la carga únicamente dentro del entorno de laboratorio.
 
 ## Mecanismos de estrés
-HTTP Flood (CPU/event loop de Node), Query Flood (CPU de postgres), Insert Flood (WAL/I/O de disco), Lock Contention (locks de fila). Detalle en `stress-app/README.md`.
 
-## Evidencias
-Capturas y archivos `.txt` de monitoreo en `evidencias/`.
+| Mecanismo | Implementación | Recurso/efecto que se estudia | Evidencia de observación |
+|---|---|---|---|
+| HTTP Flood | Peticiones concurrentes a `/api/ping`, cuyo handler realiza hashing SHA-256 síncrono | CPU y event loop de Node.js | `htop`, `docker stats`, latencia del dashboard |
+| Query Flood | Consultas `SELECT` con JOIN, agregación y percentil sobre los datos de prueba | CPU de PostgreSQL y consultas activas | `htop`, `pg_stat_activity` |
+| Insert Flood | Inserciones por lotes en `stress_events` | Escritura del WAL y actividad de disco | `iostat`, `docker stats` |
+| Lock Contention | Transacciones que actualizan una fila compartida y mantienen la transacción abierta brevemente | Espera por bloqueos de fila | `pg_stat_activity`, `pg_locks` |
+
+Los parámetros tienen límites en el código para evitar valores fuera del rango previsto. El número máximo de conexiones configurables por mecanismo es 90; esto debe considerarse junto con el límite de conexiones de PostgreSQL.
+
+## Monitoreo
+
+Ejecute las herramientas desde una terminal del sistema anfitrión. Se recomienda conservar la salida de texto cuando se requiera como evidencia adicional.
+
+| Herramienta | Comando de referencia | Qué permite observar |
+|---|---|---|
+| htop | `htop` | Procesos, CPU, RAM, swap y load average |
+| vmstat | `vmstat 2 60` | Memoria, swap, procesos, I/O y CPU cada 2 segundos |
+| iostat | `iostat -xz 2 10` | Actividad y utilización de dispositivos de almacenamiento |
+| Docker stats | `docker stats` | CPU, memoria, red y Block I/O por contenedor |
+| PostgreSQL | Consultas de diagnóstico indicadas abajo | Sesiones activas y esperas por bloqueos |
+
+Para guardar registros de texto de una ejecución:
+
+```bash
+vmstat 2 60 > evidencias/vmstat_estres.txt
+iostat -xz 2 10 > evidencias/iostat_estres.txt
+docker stats --no-stream > evidencias/docker_stats_estres.txt
+```
+
+Estos comandos generan mediciones nuevas en el momento en que se ejecutan; no reconstruyen datos históricos de una prueba anterior. No sustituya resultados reales por valores estimados.
+
+Consultas útiles desde pgAdmin o `psql`:
+
+```sql
+-- Conexiones agrupadas por estado
+SELECT state, count(*)
+FROM pg_stat_activity
+WHERE datname = current_database()
+GROUP BY state;
+
+-- Consultas activas y duración
+SELECT pid, now() - query_start AS duration, state,
+       left(query, 100) AS query
+FROM pg_stat_activity
+WHERE datname = current_database()
+  AND state <> 'idle'
+ORDER BY duration DESC;
+
+-- Bloqueos no concedidos
+SELECT pid, relation::regclass, mode, granted
+FROM pg_locks
+WHERE NOT granted;
+```
+
+## Ejecución simultánea y recuperación
+
+La secuencia completa para la demostración se encuentra en [docs/GUIA_EJECUCION.md](docs/GUIA_EJECUCION.md). En términos generales:
+
+1. Registrar el estado de reposo.
+2. Probar la aplicación web y sus mecanismos de manera controlada.
+3. Ejecutar el notebook de entrenamiento.
+4. Mantener activas ambas cargas durante el escenario simultáneo y observar CPU, RAM, swap, disco, conexiones y latencia.
+5. Aplicar y documentar una medida de gestión/optimización.
+6. Detener las cargas y registrar el estado de recuperación.
+
+La optimización que se documente debe corresponder a una acción realmente aplicada y observada. El notebook actual utiliza `IMG_SIZE=750`, `BATCH_SIZE=1` y `num_workers=0`; estos son ajustes de configuración presentes en el archivo, no una medición de mejora por sí solos.
+
+## Estructura del repositorio
+
+```text
+.
+├── evidencias/                  # Capturas de reposo, estrés y recuperación
+├── notebooks/
+│   └── training_ai_model.ipynb  # Notebook de entrenamiento
+├── stress-app/
+│   ├── app/                     # Dashboard y rutas API
+│   └── lib/engine.ts            # Lógica de los mecanismos de estrés
+├── docs/
+│   ├── GUIA_EJECUCION.md
+│   ├── GUION_VIDEO.md
+│   ├── INFORME_IEEE_BASE.md
+│   └── INFORME_EVIDENCIAS_BASE.md
+├── .env.example
+├── docker-compose.yml
+└── README.md
+```
+
+## Entregables y documentación
+
+El PDF del curso solicita cinco entregables: aplicación web (E1), video narrado de al menos 10 minutos (E2), repositorio publicado (E3), artículo IEEE de al menos cuatro páginas (E4) e informe PDF de evidencias de monitoreo con los TXT generados (E5).
+
+- **E1 y E3:** código y publicación en este repositorio.
+- **E2:** consulte [guion de video](docs/GUION_VIDEO.md). El video final debe grabarse, incluir a todos los integrantes y publicarse en YouTube.
+- **E4:** consulte [base del informe IEEE](docs/INFORME_IEEE_BASE.md). Antes de entregar, complete los valores cuantitativos con mediciones reales, revise autores y aplique la plantilla IEEE.
+- **E5:** consulte [base del informe de evidencias](docs/INFORME_EVIDENCIAS_BASE.md). Debe exportarse a PDF e incorporar las capturas y los archivos de monitoreo realmente generados.
+
+## Solución de problemas
+
+- **Un servicio no inicia:** revise `docker compose ps` y `docker compose logs nombre_servicio`.
+- **La aplicación no conecta con PostgreSQL:** confirme que el contenedor de PostgreSQL esté saludable y que las variables de `.env` coincidan con la configuración de la base de datos.
+- **El dashboard no muestra datos de BD:** espere a que PostgreSQL esté listo y ejecute **Preparar base de datos**.
+- **Jupyter no acepta el token:** consulte `JUPYTER_TOKEN` en el archivo local `.env`; si cambió el token, recree el contenedor de Jupyter.
+- **La máquina se queda sin memoria:** detenga las cargas desde el dashboard y detenga el kernel de Jupyter. Reduzca la resolución del dataset antes de volver a entrenar.
+
+## Alcance y seguridad
+
+Este proyecto es un laboratorio académico, no un servicio endurecido para producción. Las rutas que activan carga no implementan autenticación. Mantenga los puertos enlazados a un entorno local controlado y no despliegue la aplicación abierta a redes públicas.
