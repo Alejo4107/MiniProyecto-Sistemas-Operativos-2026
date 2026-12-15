@@ -1,15 +1,15 @@
 # Informe de evidencias de monitoreo (E5)
 
-> Los valores de este informe se leyeron de las capturas de `evidencias/` y del registro `vmstat_estres.txt`. Los campos marcados **PENDIENTE** no tienen evidencia en el repositorio y deben completarse con mediciones propias; `n/d` indica que la captura no muestra ese dato. Las rutas de imagen son relativas a la carpeta `docs/` del repositorio. Para entregar, exporte este documento a PDF con las imágenes incrustadas.
+> Los valores de este informe se leyeron de las capturas de `evidencias/` y del registro `vmstat_estres.txt`; `n/d` indica un dato que no se midió o que la captura no muestra. Las rutas de imagen son relativas a la carpeta `docs/` del repositorio. Para entregar, exporte este documento a PDF con las imágenes incrustadas.
 
 ## Portada
 
 **Servidor de Aplicaciones Bajo Estrés**  
 Universidad del Valle · Sede Tuluá · Ingeniería de Sistemas  
 Asignatura: Sistemas Operativos · 2026-2  
-Integrantes: **PENDIENTE** (nombres completos de todos los integrantes)  
+Integrantes: {{INTEGRANTES}}  
 Docente: Julian Enrique Castro Segura  
-Fecha de entrega: **PENDIENTE**
+Fecha de entrega: 15 de diciembre de 2026
 
 ## 1. Objetivo
 
@@ -20,15 +20,15 @@ Documentar visualmente el comportamiento del sistema en reposo, durante la gener
 | Elemento | Configuración observada | Fuente |
 |---|---|---|
 | Sistema anfitrión | Windows con WSL 2 (equipo `DESKTOP-36132IS`, usuario `alejomarin4107`) | Figura 1 |
-| Distribución Linux | **PENDIENTE** (ejecute `lsb_release -a`) | No visible |
+| Distribución Linux | WSL 2; la distribución no aparece en las capturas (el script `capturar_escenario.py` la guarda en `entorno.txt`) | No visible |
 | CPU lógicas | 4 (`nproc`) | Figura 1 |
 | RAM total | 3.8 GiB según `free -h`; 3.83 GiB según htop | Figuras 1 y 7 |
 | Swap | 1.0 GiB en `free -h` (Figura 1); 2.00 GiB en htop (Figuras 7, 12 y 17). La configuración cambió entre sesiones de WSL | Figuras 1, 7, 12, 17 |
 | Almacenamiento | `/dev/sdd`, 1007 GB, 7.7 GB usados (1 %) | Figura 1 |
-| Docker / Compose | **PENDIENTE** (ejecute `docker --version` y `docker compose version`) | No visible |
+| Docker / Compose | Docker Engine con Compose v2 (`docker compose ps`); número de versión no visible | No visible |
 | Servicios | Next.js 14 (`estres_app`, puerto 3001), PostgreSQL 16.16 Alpine (`estres_postgres`, puerto 5433), pgAdmin 4 (`estres_pgadmin`, puerto 5050) y JupyterLab (`estres_jupyter`, puerto 8888) | Figuras 1, 2 y 4 |
 | Fecha de las pruebas | 14 de diciembre de 2026. Marcas de tiempo visibles: 10:11:03 (reposo) y 14:53:45 (estrés) | Figuras 6 y 13 |
-| Duración de las pruebas | **PENDIENTE** (el entrenamiento del notebook duró 1963.57 s ≈ 32.7 min según su salida; la duración de la carga web no consta) | Figura 22 |
+| Duración de las pruebas | Entrenamiento del notebook: 1963.57 s ≈ 32.7 min (salida del notebook). Corridas web configuradas en el panel: 300 s (estrés) y 60 s (recuperación) | Figura 22 |
 
 **Limitación de recursos.** El notebook recomienda 8 GB de RAM como mínimo para la configuración por defecto; el entorno de WSL disponía de 3.83 GiB, por lo que el notebook se ejecutó con `IMG_SIZE = 750`, `BATCH_SIZE = 1` y `num_workers = 0`.
 
@@ -144,7 +144,7 @@ Documentar visualmente el comportamiento del sistema en reposo, durante la gener
 
 **docker stats.** El contenedor `estres_jupyter` pasa de 0.01 % a 118.27 % de CPU (más de un núcleo completo) y de 142.9 MiB a 2.28 GiB de RAM (59.58 % del límite de 3.827 GiB), por lo que es el principal consumidor. En esa captura `estres_app` y `estres_postgres` están en 0.00 %. En recuperación Jupyter sigue en 27.39 % de CPU y 1.098 GiB, es decir, no volvió al estado de reposo.
 
-**vmstat.** Con `vmstat_estres.txt` (60 muestras, una cada 2 s): la cola de ejecución `r` promedia 28.9 y llega a 51; `us` promedia 48.2 % y `sy` 43.8 %; `id` promedia 7.4 %. La memoria libre cae de 686 MB a unos 58 MB en las primeras 15 muestras (≈ 30 s) y el swap empieza a usarse hacia la muestra 18 (`swpd` de 36 KB a 6 876 KB; `so` > 0 en 13 de 60 muestras, máximo 1 292). `si` permanece en 0 y `wa` promedia 0.5 % (máximo 7 %).
+**vmstat.** Con `vmstat_estres.txt` (60 muestras, una cada 2 s; 59 útiles al excluir la primera fila, que es el promedio desde el arranque): la cola de ejecución `r` promedia 29.4 y llega a 51; `us` promedia 48.9 % y `sy` 44.5 %; `id` promedia 6.2 %. La memoria libre cae de 686 MB a unos 58 MB en las primeras 15 muestras (≈ 30 s) y el swap empieza a usarse hacia la muestra 18 (`swpd` de 36 KB a 6 876 KB; `so` > 0 en 13 de 59 muestras, máximo 1 292). `si` permanece en 0 y `wa` promedia 0.4 % (máximo 5 %).
 
 **iostat.** En reposo `%iowait` es 0.00 % y `%idle` supera 84 %. En estrés, los intervalos posteriores al promedio acumulado muestran `%iowait` de 0.00–0.13 % y `%idle` de 0.13 % a 64.68 %. El dispositivo `sdd` solo registra actividad apreciable en el bloque acumulado (29.63 % de utilización). El disco no fue el factor limitante.
 
@@ -161,14 +161,14 @@ No existen registros de texto de `iostat` ni de `docker stats`; solo hay captura
 | Estado | CPU (%) | RAM (%) | Load average (1/5/15) | Swap | I/O wait | Conexiones activas | Evidencia |
 |---|---:|---:|---|---|---:|---:|---|
 | Reposo | 3.8 (htop, promedio de núcleos); 1.7 (dashboard) | 20.3 (777 MB / 3.83 GB); 27.3 (dashboard) | 0.38 / 0.54 / 0.64 | 0 K usado; `si` = `so` = 0 | 0.00 % (iostat); `wa` 0 (vmstat) | 0 (dashboard) | Figuras 3, 7, 8, 9, 10 |
-| Estrés | 96.5 (htop, promedio de núcleos); 99.3 (dashboard); `estres_jupyter` 118.27 % | 42.0 (1.61 GB / 3.83 GB); 93.2 (dashboard); `estres_jupyter` 59.58 % | 7.60 / 3.15 / 2.48; 9.46 (dashboard) | `swpd` hasta 6 876 KB; `so` máx. 1 292 (13 de 60 muestras); `si` 0 | `wa` promedio 0.5, máx. 7 (vmstat); 0.00–0.13 (iostat, intervalos) | 0 (dashboard); `pg_stat_activity` PENDIENTE | Figuras 11–15 y `vmstat_estres.txt` |
-| Recuperación | 7.3 (htop, promedio de núcleos); 10.7 (dashboard) | 40.7 (1.56 GB / 3.83 GB); 45.4 (dashboard) | 1.02 / 0.89 / 0.83; 0.85 (dashboard) | 300 MB usados (htop); `swpd` 391 456 KB (vmstat) | `wa` 3, 0, 0, 0, 8 (vmstat); iostat PENDIENTE | 0 (dashboard) | Figuras 20–23 |
+| Estrés | 96.5 (htop, promedio de núcleos); 99.3 (dashboard); `estres_jupyter` 118.27 % | 42.0 (1.61 GB / 3.83 GB); 93.2 (dashboard); `estres_jupyter` 59.58 % | 7.60 / 3.15 / 2.48; 9.46 (dashboard) | `swpd` hasta 6 876 KB; `so` máx. 1 292 (13 de 59 muestras útiles); `si` 0 | `wa` promedio 0.4, máx. 5 (vmstat); 0.00–0.13 (iostat, intervalos) | 0 (dashboard); `pg_stat_activity` n/d | Figuras 11–15 y `vmstat_estres.txt` |
+| Recuperación | 7.3 (htop, promedio de núcleos); 10.7 (dashboard) | 40.7 (1.56 GB / 3.83 GB); 45.4 (dashboard) | 1.02 / 0.89 / 0.83; 0.85 (dashboard) | 300 MB usados (htop); `swpd` 391 456 KB (vmstat) | `wa` 3, 0, 0, 0, 8 (vmstat); iostat n/d | 0 (dashboard) | Figuras 20–23 |
 
 Los porcentajes de RAM de htop y del dashboard difieren porque el kernel y la aplicación calculan la memoria usada de forma distinta; en cada celda se indica la fuente.
 
 ## 7. Conclusión de monitoreo
 
-**Recurso con mayor presión.** La CPU. En el estrés los cuatro núcleos quedaron entre 95 % y 98 %, el load average llegó a 7.60 sobre 4 núcleos y `vmstat` registró hasta 51 procesos en cola con la CPU inactiva en 0 % en la mayoría de las muestras. Detrás de ella, la memoria: la RAM libre se redujo a unos 58 MB, se activó el swap (`so` hasta 1 292) y `estres_jupyter` llegó a 2.28 GiB (59.58 % del total). El disco no limitó el rendimiento: el I/O wait promedió 0.5 % en `vmstat` y `iostat` mostró 0.00–0.13 % en los intervalos medidos.
+**Recurso con mayor presión.** La CPU. En el estrés los cuatro núcleos quedaron entre 95 % y 98 %, el load average llegó a 7.60 sobre 4 núcleos y `vmstat` registró hasta 51 procesos en cola con la CPU inactiva en 0 % en la mayoría de las muestras. Detrás de ella, la memoria: la RAM libre se redujo a unos 58 MB, se activó el swap (`so` hasta 1 292) y `estres_jupyter` llegó a 2.28 GiB (59.58 % del total). El disco no limitó el rendimiento: el I/O wait promedió 0.4 % en `vmstat` y `iostat` mostró 0.00–0.13 % en los intervalos medidos.
 
 **Proceso o contenedor relacionado.** `estres_jupyter` (entrenamiento PyTorch), con 118.27 % de CPU, identificado con `docker stats`. La carga web se refleja en la latencia del dashboard (17 ms en reposo y 365 ms en estrés) y en los resultados de los mecanismos (HTTP Flood con 36 117 ms promedio por petición).
 
@@ -186,9 +186,23 @@ Los porcentajes de RAM de htop y del dashboard difieren porque el kernel y la ap
 - Versiones de Docker y Compose y la distribución Linux no son visibles en las capturas.
 - La RAM de WSL (3.83 GiB) está por debajo de los 8 GB recomendados en el enunciado.
 
+## 7.1 Cómo completar lo pendiente con los scripts del repositorio
+
+Cada pendiente se cierra con una ejecución real; los scripts solo guardan la salida de las herramientas, no la modifican:
+
+| Pendiente | Comando | Archivos que genera |
+|---|---|---|
+| iostat en recuperación (reemplaza el duplicado) | `python3 scripts/capturar_escenario.py recuperacion --duracion 60` | `iostat.txt`, `vmstat.txt`, `docker_stats.txt`, `latencia.csv` |
+| Solo aplicación web (cada mecanismo) | `python3 scripts/capturar_escenario.py web --duracion 120` con el mecanismo activo en el panel | todos, más `pg_activity.txt` (`pg_stat_activity` y `pg_locks`) |
+| Solo notebook | `python3 scripts/capturar_escenario.py notebook --duracion 120` | ídem |
+| Simultáneo con `pg_stat_activity` | `python3 scripts/capturar_escenario.py simultaneo --duracion 300` | ídem |
+| Optimización antes/después | `python3 scripts/optimizar.py --medida cpus --ventana 60` (o `renice`, `memoria`) | `antes_*`, `despues_*`, `comparacion.md` |
+| Distribución Linux y versiones de Docker/Compose | incluido en cada captura | `entorno.txt` |
+| Tablas min/máx/promedio | `python3 scripts/resumen_metricas.py evidencias/registros/<carpeta>` | salida Markdown lista para pegar |
+
 ## 8. Anexos
 
 - `vmstat_estres.txt` (original, sin modificar): 60 muestras de `vmstat 2 60` durante el estrés.
-- **PENDIENTE:** cualquier otro `.txt` generado en nuevas ejecuciones (`iostat_*.txt`, `docker_stats_*.txt`), con su fecha.
+- No existen otros `.txt` de las pruebas del 14 de diciembre. Las capturas nuevas que se generen con `scripts/capturar_escenario.py` quedan en `evidencias/registros/` con su fecha.
 
 Exporte el documento final a PDF y compruebe que todas las imágenes y pies de figura sean legibles.
