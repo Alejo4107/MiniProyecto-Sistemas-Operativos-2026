@@ -6,6 +6,16 @@ Este repositorio contiene un laboratorio reproducible para observar cómo compit
 
 > **Uso académico y local:** los mecanismos generan carga intencional. Ejecute el laboratorio únicamente en una máquina de pruebas bajo su control. No exponga los puertos del laboratorio a Internet ni reutilice estas credenciales en otros servicios.
 
+## Integrantes
+
+| Nombre | Código |
+|---|---|
+| Jose Emanuel Cuervo Buitrago | 2559905 |
+| Jhon David Ceballos | 2559724 |
+| Yate Alejandro Marin Paez | 2559890 |
+
+Universidad del Valle, Sede Tuluá · Ingeniería de Sistemas · Sistemas Operativos 2026-2 · Docente: Julian Enrique Castro Segura.
+
 ## Contenido
 
 - [Arquitectura](#arquitectura)
@@ -28,7 +38,7 @@ El entorno se compone de cuatro servicios definidos en `docker-compose.yml`, con
 | Aplicación de estrés | `estres_app` | Next.js 14, TypeScript y driver `pg` | [http://localhost:3001](http://localhost:3001) |
 | Base de datos | `estres_postgres` | PostgreSQL 16 | `localhost:5433` |
 | Administración de BD | `estres_pgadmin` | pgAdmin 4 | [http://localhost:5050](http://localhost:5050) |
-| Entrenamiento | `estres_jupyter` | JupyterLab y PyTorch | [http://localhost:8888](http://localhost:8888) |
+| Entrenamiento | `estres_jupyter` | JupyterLab (PyTorch CPU y matplotlib se instalan desde las celdas 3 y 5 del notebook) | [http://localhost:8888](http://localhost:8888) |
 
 PostgreSQL conserva sus datos mediante el volumen `pg_data`; pgAdmin utiliza `pgadmin_data`. El notebook se monta desde `./notebooks` en `/home/jovyan/work` dentro del contenedor.
 
@@ -101,6 +111,8 @@ Antes de iniciar una prueba, prepare la base de datos y confirme que los servici
 | Insert Flood | Inserciones por lotes en `stress_events` | Escritura del WAL y actividad de disco | `iostat`, `docker stats` |
 | Lock Contention | Transacciones que actualizan una fila compartida y mantienen la transacción abierta brevemente | Espera por bloqueos de fila | `pg_stat_activity`, `pg_locks` |
 
+Cada mecanismo se ejecuta en un `worker_thread` propio (`stress-app/lib/loadWorker.js`), de modo que el generador de carga no compite con el servidor Next.js por el mismo event loop. El panel incluye además un bloque de diagnóstico de PostgreSQL (`/api/diagnostics`: estados de `pg_stat_activity`, consultas largas y locks no concedidos).
+
 Los parámetros tienen límites en el código para evitar valores fuera del rango previsto. El número máximo de conexiones configurables por mecanismo es 90; esto debe considerarse junto con el límite de conexiones de PostgreSQL.
 
 ## Monitoreo
@@ -148,6 +160,17 @@ FROM pg_locks
 WHERE NOT granted;
 ```
 
+## Captura automatizada de evidencias
+
+Los scripts de `scripts/` (Python 3, solo biblioteca estándar) guardan la salida real de `vmstat`, `iostat`, `docker stats`, `pg_stat_activity`/`pg_locks` y la latencia del dashboard en `evidencias/registros/<escenario>_<fecha>/`:
+
+```bash
+python3 scripts/capturar_escenario.py simultaneo --duracion 300
+python3 scripts/optimizar.py --medida cpus --ventana 60
+python3 scripts/resumen_metricas.py evidencias/registros/simultaneo_*
+python3 scripts/construir_pdfs.py        # genera los PDF de E4 y E5 desde docs/
+```
+
 ## Ejecución simultánea y recuperación
 
 La secuencia completa para la demostración se encuentra en [docs/GUIA_EJECUCION.md](docs/GUIA_EJECUCION.md). En términos generales:
@@ -171,6 +194,10 @@ La optimización que se documente debe corresponder a una acción realmente apli
 ├── stress-app/
 │   ├── app/                     # Dashboard y rutas API
 │   └── lib/engine.ts            # Lógica de los mecanismos de estrés
+├── scripts/                     # Captura y análisis de evidencias (Python)
+│   ├── capturar_escenario.py
+│   ├── optimizar.py
+│   └── resumen_metricas.py
 ├── docs/
 │   ├── GUIA_EJECUCION.md
 │   ├── GUION_VIDEO.md
