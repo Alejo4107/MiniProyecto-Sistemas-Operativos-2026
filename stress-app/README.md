@@ -43,9 +43,13 @@ DATABASE_URL=postgresql://usuario:clave@localhost:5433/estres_db npm run dev
 
 El puerto y las credenciales deben corresponder a la configuración local del entorno.
 
+## Arquitectura del motor de carga
+
+`lib/engine.ts` lanza cada mecanismo en un `worker_thread` (`lib/loadWorker.js`) con su propio event loop y pool `pg`; los contadores (`ok`, `err`, tiempo acumulado, bandera de parada) se comparten por `SharedArrayBuffer`. El worker respeta la duración por sí mismo, aunque el hilo principal esté saturado por el HTTP Flood. Antes el generador compartía el event loop con el servidor bajo prueba, lo que distorsionaba el Query Flood (consultas que no llegaban a completarse por saturación del cliente, no de PostgreSQL).
+
 ## Métricas
 
-La ruta `/api/metrics` reporta una muestra de CPU, memoria, load average, número de CPU lógicas y contadores de actividad de PostgreSQL. La latencia que presenta el dashboard es el tiempo observado por el navegador al consultar la ruta de métricas; no equivale a una prueba independiente de latencia de todas las solicitudes de estrés.
+La ruta `/api/diagnostics` devuelve los estados de `pg_stat_activity`, las consultas no inactivas más antiguas y el número de locks no concedidos (se muestra en el panel). La ruta `/api/metrics` reporta una muestra de CPU, memoria, load average, número de CPU lógicas y contadores de actividad de PostgreSQL. La latencia que presenta el dashboard es el tiempo observado por el navegador al consultar la ruta de métricas; no equivale a una prueba independiente de latencia de todas las solicitudes de estrés.
 
 ## Consideraciones
 
