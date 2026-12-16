@@ -111,7 +111,7 @@ Antes de iniciar una prueba, prepare la base de datos y confirme que los servici
 | Insert Flood | Inserciones por lotes en `stress_events` | Escritura del WAL y actividad de disco | `iostat`, `docker stats` |
 | Lock Contention | Transacciones que actualizan una fila compartida y mantienen la transacción abierta brevemente | Espera por bloqueos de fila | `pg_stat_activity`, `pg_locks` |
 
-Cada mecanismo se ejecuta en un `worker_thread` propio (`stress-app/lib/loadWorker.js`), de modo que el generador de carga no compite con el servidor Next.js por el mismo event loop. El panel incluye además un bloque de diagnóstico de PostgreSQL (`/api/diagnostics`: estados de `pg_stat_activity`, consultas largas y locks no concedidos).
+Cada mecanismo se ejecuta mediante tareas asíncronas dentro del proceso Next.js. Las tareas conservan su propio estado y pool de conexiones para PostgreSQL; el panel incluye además el diagnóstico `/api/diagnostics` con estados de `pg_stat_activity`, consultas largas y locks no concedidos.
 
 Los parámetros tienen límites en el código para evitar valores fuera del rango previsto. El número máximo de conexiones configurables por mecanismo es 90; esto debe considerarse junto con el límite de conexiones de PostgreSQL.
 

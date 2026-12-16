@@ -7,7 +7,7 @@
 **Servidor de Aplicaciones Bajo Estrés**  
 Universidad del Valle · Sede Tuluá · Ingeniería de Sistemas  
 Asignatura: Sistemas Operativos · 2026-2  
-Integrantes: {{INTEGRANTES}}  
+Integrantes: Jose Emanuel Cuervo Buitrago, Jhon David Ceballos, Yate Alejandro Marin Paez
 Docente: Julian Enrique Castro Segura  
 Fecha de entrega: 15 de diciembre de 2026
 
