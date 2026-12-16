@@ -2,7 +2,7 @@
 
 > **Nota.** Los valores provienen de las capturas de `evidencias/` y de `vmstat_estres.txt`; `n/d` indica un dato que no se midió o que la captura no muestra.
 
-**Autores:** {{INTEGRANTES}}  
+**Autores:** Jose Emanuel Cuervo Buitrago, Jhon David Ceballos, Yate Alejandro Marin Paez
 **Afiliación:** Universidad del Valle, Sede Tuluá, Ingeniería de Sistemas  
 **Asignatura:** Sistemas Operativos · 2026-2  
 **Docente:** Julian Enrique Castro Segura
@@ -69,7 +69,7 @@ El entorno integra cuatro servicios en una red Docker propia, con `docker compos
 | Insert Flood | Inserción por lotes (5 000 filas por defecto) con `unnest` | Escritura al WAL y E/S de disco |
 | Lock Contention | Transacciones que actualizan la misma fila y la retienen (500 ms por defecto) | Esperas por bloqueos |
 
-En la versión 1 del motor, utilizada en las pruebas del 14 de diciembre, el generador de carga se ejecutaba en el mismo proceso y *event loop* de Node.js que el servidor bajo prueba. La versión 2 (commit posterior a esas pruebas) ejecuta cada mecanismo en un `worker_thread` propio con su pool de conexiones y contadores compartidos (`SharedArrayBuffer`), de modo que la saturación del HTTP Flood recae sobre el servidor objetivo y no sobre el cliente que mide. Además se añadió `/api/diagnostics`, que expone en el panel `pg_stat_activity` y `pg_locks`. Cada mecanismo corre con un máximo de 90 conexiones y una duración de 5 a 900 s. La base se prepara con 5 000 productos y 500 000 órdenes (verificado con `psql`).
+En las pruebas del 14 de diciembre, el generador de carga se ejecutaba en el mismo proceso de Node.js. La versión actual mantiene tareas asíncronas independientes por mecanismo y añade `/api/diagnostics`, que consulta `pg_stat_activity` y `pg_locks`. Cada mecanismo corre con un máximo de 90 conexiones y una duración de 5 a 900 s. La base se prepara con 5 000 productos y 500 000 órdenes (verificado con `psql`).
 
 ### D. Entrenamiento de IA
 

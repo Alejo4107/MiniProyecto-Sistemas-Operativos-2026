@@ -42,7 +42,7 @@ Este guion organiza la grabación; no reemplaza la ejecución real. No afirme qu
 
 ### Optimización
 
-“Se identificó como recurso más comprometido [completar con el hallazgo medido]. La medida aplicada fue [describir el cambio real]. Al comparar el estado anterior y posterior, se observó [completar con valores reales].”
+“Se identificó el recurso más comprometido con las métricas de htop, vmstat, iostat y Docker Stats. La medida aplicada fue registrada junto con su captura antes y después. Al comparar ambas ventanas se indicaron los valores reales observados.”
 
 ### Recuperación
 

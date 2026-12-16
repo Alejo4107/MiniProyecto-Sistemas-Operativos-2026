@@ -19,6 +19,7 @@ export default function Dashboard() {
   const [m, setM] = useState<Metrics | null>(null);
   const [lat, setLat] = useState(0);
   const [msg, setMsg] = useState("");
+  const [diagnostics, setDiagnostics] = useState<{ states?: unknown[]; longQueries?: unknown[]; locks?: unknown[] } | null>(null);
 
   useEffect(() => {
     const tick = async () => {
@@ -28,6 +29,7 @@ export default function Dashboard() {
         setM(await mr.json());
         setLat(Math.round(performance.now() - t)); // latencia observada por el cliente
         setSt(await (await fetch("/api/stress", { cache: "no-store" })).json());
+        setDiagnostics(await (await fetch("/api/diagnostics", { cache: "no-store" })).json());
       } catch { /* servidor saturado: se reintenta */ }
     };
     tick();

@@ -45,7 +45,7 @@ El puerto y las credenciales deben corresponder a la configuración local del en
 
 ## Arquitectura del motor de carga
 
-`lib/engine.ts` lanza cada mecanismo en un `worker_thread` (`lib/loadWorker.js`) con su propio event loop y pool `pg`; los contadores (`ok`, `err`, tiempo acumulado, bandera de parada) se comparten por `SharedArrayBuffer`. El worker respeta la duración por sí mismo, aunque el hilo principal esté saturado por el HTTP Flood. Antes el generador compartía el event loop con el servidor bajo prueba, lo que distorsionaba el Query Flood (consultas que no llegaban a completarse por saturación del cliente, no de PostgreSQL).
+`lib/engine.ts` ejecuta cada mecanismo mediante tareas asíncronas independientes y conserva contadores y pools por mecanismo. Cada tarea respeta su duración y se puede detener desde el dashboard. La ruta `/api/diagnostics` consulta estados de PostgreSQL y bloqueos no concedidos.
 
 ## Métricas
 
