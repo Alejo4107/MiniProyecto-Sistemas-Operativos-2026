@@ -16,6 +16,11 @@ Este repositorio contiene un laboratorio reproducible para observar cómo compit
 
 Universidad del Valle, Sede Tuluá · Ingeniería de Sistemas · Sistemas Operativos 2026-2 · Docente: Julian Enrique Castro Segura.
 
+## Video de ejecución
+
+🎥 **[Ver el video en YouTube](https://youtu.be/cM2uzWRElpU?si=Oi0FQ9Ieew2FLONv)**
+
+Presentación de los integrantes, estado de reposo, mecanismos de estrés, entrenamiento del notebook, ejecución simultánea y recuperación.
 ## Contenido
 
 - [Arquitectura](#arquitectura)
