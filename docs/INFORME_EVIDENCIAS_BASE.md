@@ -152,7 +152,7 @@ Documentar visualmente el comportamiento del sistema en reposo, durante la gener
 
 ## 5. Archivos TXT
 
-En el repositorio existe **un solo registro de texto**: `vmstat_estres.txt`, con 60 muestras de `vmstat` a intervalos de 2 s (≈ 2 minutos), tomado durante el estrés. La Figura 13 corresponde a su segunda mitad. Actualmente está en la raíz del repositorio; se recomienda moverlo a `evidencias/registros/` sin modificar su contenido.
+En el repositorio existe **un solo registro de texto**: `vmstat_estres.txt`, con 60 muestras de `vmstat` a intervalos de 2 s (≈ 2 minutos), tomado durante el estrés. La Figura 13 corresponde a su segunda mitad. Se encuentra en `evidencias/registros/vmstat_estres.txt`, sin modificar su contenido (antes estaba en la raíz del repositorio).
 
 No existen registros de texto de `iostat` ni de `docker stats`; solo hay capturas de imagen de ambos. Si se generan en una nueva ejecución, deben identificarse con su fecha y no presentarse como registros históricos.
 

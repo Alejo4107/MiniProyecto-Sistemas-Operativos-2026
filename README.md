@@ -29,10 +29,13 @@ Presentación de los integrantes, estado de reposo, mecanismos de estrés, entre
 - [Uso del laboratorio](#uso-del-laboratorio)
 - [Mecanismos de estrés](#mecanismos-de-estrés)
 - [Monitoreo](#monitoreo)
+- [Captura automatizada de evidencias](#captura-automatizada-de-evidencias)
 - [Ejecución simultánea y recuperación](#ejecución-simultánea-y-recuperación)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Entregables y documentación](#entregables-y-documentación)
+- [Alcance de las mediciones](#alcance-de-las-mediciones)
 - [Solución de problemas](#solución-de-problemas)
+- [Alcance y seguridad](#alcance-y-seguridad)
 
 ## Arquitectura
 
@@ -135,9 +138,10 @@ Ejecute las herramientas desde una terminal del sistema anfitrión. Se recomiend
 Para guardar registros de texto de una ejecución:
 
 ```bash
-vmstat 2 60 > evidencias/vmstat_estres.txt
-iostat -xz 2 10 > evidencias/iostat_estres.txt
-docker stats --no-stream > evidencias/docker_stats_estres.txt
+mkdir -p evidencias/registros
+vmstat 2 60 > evidencias/registros/vmstat_estres.txt
+iostat -xz 2 10 > evidencias/registros/iostat_estres.txt
+docker stats --no-stream > evidencias/registros/docker_stats_estres.txt
 ```
 
 Estos comandos generan mediciones nuevas en el momento en que se ejecutan; no reconstruyen datos históricos de una prueba anterior. No sustituya resultados reales por valores estimados.
@@ -194,6 +198,7 @@ La optimización que se documente debe corresponder a una acción realmente apli
 ```text
 .
 ├── evidencias/                  # Capturas de reposo, estrés y recuperación
+│   └── registros/               # Salidas de texto (vmstat, iostat, docker stats...)
 ├── notebooks/
 │   └── training_ai_model.ipynb  # Notebook de entrenamiento
 ├── stress-app/
@@ -202,12 +207,15 @@ La optimización que se documente debe corresponder a una acción realmente apli
 ├── scripts/                     # Captura y análisis de evidencias (Python)
 │   ├── capturar_escenario.py
 │   ├── optimizar.py
-│   └── resumen_metricas.py
+│   ├── resumen_metricas.py
+│   └── construir_pdfs.py
 ├── docs/
 │   ├── GUIA_EJECUCION.md
 │   ├── GUION_VIDEO.md
 │   ├── INFORME_IEEE_BASE.md
-│   └── INFORME_EVIDENCIAS_BASE.md
+│   ├── INFORME_EVIDENCIAS_BASE.md
+│   ├── Informe_IEEE_Servidor_Bajo_Estres.(pdf|docx)   # Entregable E4
+│   └── Informe_Evidencias_E5.(pdf|docx)               # Entregable E5
 ├── .env.example
 ├── docker-compose.yml
 └── README.md
@@ -220,9 +228,9 @@ El PDF del curso solicita cinco entregables: aplicación web (E1), video narrado
 - **E1 y E3:** código y publicación en este repositorio.
 - **E2:** video de ejecución y explicación en YouTube: **[https://youtu.be/cM2uzWRElpU](https://youtu.be/cM2uzWRElpU)**. Guion de referencia: [docs/GUION_VIDEO.md](docs/GUION_VIDEO.md).
 - **E4:** artículo en formato IEEE: [PDF](docs/Informe_IEEE_Servidor_Bajo_Estres.pdf) · [Word](docs/Informe_IEEE_Servidor_Bajo_Estres.docx).
-- **E5:** informe de evidencias de monitoreo con capturas etiquetadas y el registro `vmstat_estres.txt` como anexo: [PDF](docs/Informe_Evidencias_E5.pdf) · [Word](docs/Informe_Evidencias_E5.docx).
+- **E5:** informe de evidencias de monitoreo con capturas etiquetadas y el registro `evidencias/registros/vmstat_estres.txt` como anexo: [PDF](docs/Informe_Evidencias_E5.pdf) · [Word](docs/Informe_Evidencias_E5.docx).
 
-- ## Alcance de las mediciones
+## Alcance de las mediciones
 
 Las capturas de `evidencias/` corresponden a las pruebas del 14 de diciembre de 2026 (equipo con WSL 2, 4 núcleos lógicos y 3.83 GiB de RAM). Se documentan de forma explícita sus límites:
 
@@ -230,7 +238,7 @@ Las capturas de `evidencias/` corresponden a las pruebas del 14 de diciembre de 
 - No hay capturas de `pg_stat_activity` ni `pg_locks` durante el estrés.
 - No hay una corrida aislada de solo aplicación web ni de solo notebook.
 - No existe una captura real de `iostat` en recuperación.
-- El único registro de texto de las pruebas es `vmstat_estres.txt`.
+- El único registro de texto de las pruebas es `evidencias/registros/vmstat_estres.txt`.
 
 Los scripts de `scripts/` permiten generar estos registros en una nueva ejecución.
 
