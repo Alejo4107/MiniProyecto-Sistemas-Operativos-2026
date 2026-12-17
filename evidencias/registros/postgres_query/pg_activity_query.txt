@@ -1,0 +1,4 @@
+ pid | state | wait_event_type | wait_event | duracion | consulta 
+-----+-------+-----------------+------------+----------+----------
+(0 rows)
+
