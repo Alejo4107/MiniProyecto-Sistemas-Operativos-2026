@@ -129,21 +129,21 @@ En estrés, Jupyter usó el 59.58 % del límite de 3.827 GiB y escribió 326 MB 
 
 La memoria libre cayó de unos 665 MB (segunda muestra) a unos 58 MB en las primeras 15 muestras (≈ 30 s), el swap empezó a usarse hacia la muestra 18 y `so` fue mayor que 0 en 13 de las 59 muestras útiles. `si` fue 0 en todas.
 
-![Figura 1. htop durante el estrés](../evidencias/A2_00_HTOP-estres.png)
+![Figura 1. htop durante el estrés](../evidencias/03_estres/01_htop.png)
 
-**Fig. 1.** htop durante el estrés (`A2_00_HTOP-estres.png`): núcleos entre 95.1 % y 98.1 %, load average 7.60 / 3.15 / 2.48.
+**Fig. 1.** htop durante el estrés (`03_estres/01_htop.png`): núcleos entre 95.1 % y 98.1 %, load average 7.60 / 3.15 / 2.48.
 
-![Figura 2. docker stats durante el estrés](../evidencias/A2_01_DOCKER_STATS-estres.png)
+![Figura 2. docker stats durante el estrés](../evidencias/03_estres/02_docker_stats.png)
 
-**Fig. 2.** `docker stats` durante el estrés (`A2_01_DOCKER_STATS-estres.png`): `estres_jupyter` con 118.27 % de CPU y 2.28 GiB.
+**Fig. 2.** `docker stats` durante el estrés (`03_estres/02_docker_stats.png`): `estres_jupyter` con 118.27 % de CPU y 2.28 GiB.
 
-![Figura 3. vmstat durante el estrés](../evidencias/A2_02_VMSTAT-estres.png)
+![Figura 3. vmstat durante el estrés](../evidencias/03_estres/03_vmstat.png)
 
-**Fig. 3.** `vmstat` durante el estrés (`A2_02_VMSTAT-estres.png`), segunda mitad de `vmstat_estres.txt`: cola `r` de 22 a 51 y `so` > 0.
+**Fig. 3.** `vmstat` durante el estrés (`03_estres/03_vmstat.png`), segunda mitad de `vmstat_estres.txt`: cola `r` de 22 a 51 y `so` > 0.
 
-![Figura 4. Panel Stress Lab durante el estrés](../evidencias/A2_03_STRESS_LAB.png)
+![Figura 4. Panel Stress Lab durante el estrés](../evidencias/03_estres/04_dashboard.png)
 
-**Fig. 4.** Panel durante el estrés (`A2_03_STRESS_LAB.png`): CPU 99.3 %, RAM 93.2 %, load 9.46 y latencia de 365 ms.
+**Fig. 4.** Panel durante el estrés (`03_estres/04_dashboard.png`): CPU 99.3 %, RAM 93.2 %, load 9.46 y latencia de 365 ms.
 
 **Tabla IV.** Resultados de los mecanismos (contadores del panel).
 

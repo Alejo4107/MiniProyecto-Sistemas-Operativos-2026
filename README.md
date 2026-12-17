@@ -197,7 +197,12 @@ La optimización que se documente debe corresponder a una acción realmente apli
 
 ```text
 .
-├── evidencias/                  # Capturas de reposo, estrés y recuperación
+├── evidencias/                  # Capturas ordenadas por fase (ver docs/CAPTURAS_PENDIENTES.md)
+│   ├── 01_entorno/
+│   ├── 02_reposo/
+│   ├── 03_estres/
+│   ├── 04_entrenamiento/
+│   ├── 05_recuperacion/
 │   └── registros/               # Salidas de texto (vmstat, iostat, docker stats...)
 ├── notebooks/
 │   └── training_ai_model.ipynb  # Notebook de entrenamiento
@@ -212,6 +217,7 @@ La optimización que se documente debe corresponder a una acción realmente apli
 ├── docs/
 │   ├── GUIA_EJECUCION.md
 │   ├── GUION_VIDEO.md
+│   ├── CAPTURAS_PENDIENTES.md   # Inventario de evidencias y lo que falta tomar
 │   ├── INFORME_IEEE_BASE.md
 │   ├── INFORME_EVIDENCIAS_BASE.md
 │   ├── Informe_IEEE_Servidor_Bajo_Estres.(pdf|docx)   # Entregable E4
