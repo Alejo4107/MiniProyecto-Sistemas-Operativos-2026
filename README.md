@@ -222,6 +222,18 @@ El PDF del curso solicita cinco entregables: aplicación web (E1), video narrado
 - **E4:** artículo en formato IEEE: [PDF](docs/Informe_IEEE_Servidor_Bajo_Estres.pdf) · [Word](docs/Informe_IEEE_Servidor_Bajo_Estres.docx).
 - **E5:** informe de evidencias de monitoreo con capturas etiquetadas y el registro `vmstat_estres.txt` como anexo: [PDF](docs/Informe_Evidencias_E5.pdf) · [Word](docs/Informe_Evidencias_E5.docx).
 
+- ## Alcance de las mediciones
+
+Las capturas de `evidencias/` corresponden a las pruebas del 14 de diciembre de 2026 (equipo con WSL 2, 4 núcleos lógicos y 3.83 GiB de RAM). Se documentan de forma explícita sus límites:
+
+- No se aplicó una medida de optimización con medición antes y después; las medidas candidatas (`renice -n 10`, `docker update --cpus 1.0`, `docker update --memory 3g`) quedan como recomendación.
+- No hay capturas de `pg_stat_activity` ni `pg_locks` durante el estrés.
+- No hay una corrida aislada de solo aplicación web ni de solo notebook.
+- No existe una captura real de `iostat` en recuperación.
+- El único registro de texto de las pruebas es `vmstat_estres.txt`.
+
+Los scripts de `scripts/` permiten generar estos registros en una nueva ejecución.
+
 ## Solución de problemas
 
 - **Un servicio no inicia:** revise `docker compose ps` y `docker compose logs nombre_servicio`.
