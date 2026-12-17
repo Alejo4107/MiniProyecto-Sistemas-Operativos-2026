@@ -214,8 +214,8 @@ El PDF del curso solicita cinco entregables: aplicación web (E1), video narrado
 
 - **E1 y E3:** código y publicación en este repositorio.
 - **E2:** video de ejecución y explicación en YouTube: **[https://youtu.be/cM2uzWRElpU](https://youtu.be/cM2uzWRElpU)**. Guion de referencia: [docs/GUION_VIDEO.md](docs/GUION_VIDEO.md).
-- **E4:** consulte [base del informe IEEE](docs/INFORME_IEEE_BASE.md). Antes de entregar, complete los valores cuantitativos con mediciones reales, revise autores y aplique la plantilla IEEE.
-- **E5:** consulte [base del informe de evidencias](docs/INFORME_EVIDENCIAS_BASE.md). Debe exportarse a PDF e incorporar las capturas y los archivos de monitoreo realmente generados.
+- **E4:** artículo en formato IEEE: [PDF](docs/Informe_IEEE_Servidor_Bajo_Estres.pdf) · [Word](docs/Informe_IEEE_Servidor_Bajo_Estres.docx).
+- **E5:** informe de evidencias de monitoreo con capturas etiquetadas y el registro `vmstat_estres.txt` como anexo: [PDF](docs/Informe_Evidencias_E5.pdf) · [Word](docs/Informe_Evidencias_E5.docx).
 
 ## Solución de problemas
 
