@@ -213,7 +213,7 @@ La optimización que se documente debe corresponder a una acción realmente apli
 El PDF del curso solicita cinco entregables: aplicación web (E1), video narrado de al menos 10 minutos (E2), repositorio publicado (E3), artículo IEEE de al menos cuatro páginas (E4) e informe PDF de evidencias de monitoreo con los TXT generados (E5).
 
 - **E1 y E3:** código y publicación en este repositorio.
-- **E2:** consulte [guion de video](docs/GUION_VIDEO.md). El video final debe grabarse, incluir a todos los integrantes y publicarse en YouTube.
+- **E2:** video de ejecución y explicación en YouTube: **[https://youtu.be/cM2uzWRElpU](https://youtu.be/cM2uzWRElpU)**. Guion de referencia: [docs/GUION_VIDEO.md](docs/GUION_VIDEO.md).
 - **E4:** consulte [base del informe IEEE](docs/INFORME_IEEE_BASE.md). Antes de entregar, complete los valores cuantitativos con mediciones reales, revise autores y aplique la plantilla IEEE.
 - **E5:** consulte [base del informe de evidencias](docs/INFORME_EVIDENCIAS_BASE.md). Debe exportarse a PDF e incorporar las capturas y los archivos de monitoreo realmente generados.
 
