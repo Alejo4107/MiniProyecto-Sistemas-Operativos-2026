@@ -9,7 +9,7 @@ Universidad del Valle · Sede Tuluá · Ingeniería de Sistemas
 Asignatura: Sistemas Operativos · 2026-2  
 Integrantes: Jose Emanuel Cuervo Buitrago, Jhon David Ceballos, Yate Alejandro Marin Paez
 Docente: Julian Enrique Castro Segura  
-Fecha de entrega: 15 de diciembre de 2026
+Fecha de entrega: 17 de diciembre de 2026
 
 ## 1. Objetivo
 
