@@ -1,21 +1,18 @@
+alejomarin4107@DESKTOP-36132IS:/mnt/a/servidor-bajo-estres$ cat docs/INFORME_IEEE_BASE.md
 # Análisis del comportamiento de un servidor de aplicaciones bajo cargas concurrentes de estrés web y entrenamiento de inteligencia artificial
 
-> **Nota.** Los valores provienen de las capturas de `evidencias/` y de los registros de `evidencias/registros/` (pruebas del 14 y del 17 de diciembre de 2026); `n/d` indica un dato que no se midió o que la captura no muestra.
+> **Nota.** Los valores provienen de las capturas de `evidencias/` y de `vmstat_estres.txt`; `n/d` indica un dato que no se midió o que la captura no muestra.
 
-**Autores:** Jose Emanuel Cuervo Buitrago, Jhon David Ceballos, Yate Alejandro Marin Paez
+**Autores:** Jose Emanuel Cuervo Buitrago, Jhon David Ceballos, Yate Alejandro Marin Paez  
 **Afiliación:** Universidad del Valle, Sede Tuluá, Ingeniería de Sistemas  
 **Asignatura:** Sistemas Operativos · 2026-2  
 **Docente:** Julian Enrique Castro Segura
 
 ## Resumen
 
-Este trabajo evalúa el comportamiento de un servidor de aplicaciones contenerizado cuando una aplicación generadora de carga y el entrenamiento de una red neuronal utilizan los recursos de un mismo anfitrión Linux. El intento de captura sincronizada de ambas cargas no pudo completarse debido a un crasheo severo del equipo; por ello, los resultados simultáneos se tratan como observaciones parciales y no como una serie de mediciones sincronizadas. El entorno, ejecutado sobre WSL 2 con 4 CPU lógicas y 3.83 GiB de RAM, integra Next.js 14, PostgreSQL 16, pgAdmin y JupyterLab con PyTorch. La aplicación implementa cuatro mecanismos de estrés (HTTP, consultas, inserciones y bloqueos) controlados desde un panel web. El monitoreo usó htop, vmstat, iostat, docker stats, pg_stat_activity y el propio panel. En la ejecución combinada, los cuatro núcleos alcanzaron entre 95.1 % y 98.1 %, la carga promedio llegó a 7.60, la cola de ejecución subió hasta 51 procesos, el contenedor de Jupyter consumió 118.27 % de CPU y 2.28 GiB de RAM, y la latencia del panel pasó de 17 ms a 365 ms. En corridas aisladas de cada mecanismo, el Query Flood mantuvo 20 consultas activas en PostgreSQL con una carga promedio de 18.71, el Lock Contention dejó 19 sesiones en espera de bloqueos de fila y el Insert Flood mostró esperas de extensión de relación con I/O wait inferior a 0.2 %, por lo que la CPU, y no el disco, fue el cuello de botella. Una medida de gestión (`docker update --cpus 0.5`) no pudo evaluarse de forma concluyente. Se discuten las limitaciones, entre ellas la falta de una captura simultánea sincronizada con pg_stat_activity, debido al crasheo severo del equipo durante el intento de ese escenario.
+Este trabajo evalúa un servidor de aplicaciones contenerizado sobre WSL 2, con 4 CPU lógicas y 3.83 GiB de RAM, integrado por Next.js 14, PostgreSQL 16, pgAdmin y JupyterLab con PyTorch. Se estudiaron cuatro mecanismos de estrés web y de base de datos (HTTP, consultas, inserciones y bloqueos), además del entrenamiento de una red neuronal. En las pruebas iniciales del 14 de diciembre, la CPU alcanzó entre 95.1 % y 98.1 %, el *load average* llegó a 7.60 y la latencia del panel aumentó de 17 ms a 365 ms. En pruebas individuales posteriores, HTTP completó 419 operaciones sin errores; Insert Flood, 844; y Lock Contention, 33. Query Flood registró una operación correcta y 24 errores, aunque se observó actividad y espera en PostgreSQL. Se analizaron registros de `pg_stat_activity` y `pg_locks`. La prueba simultánea no pudo documentarse con capturas sincronizadas válidas: durante los intentos posteriores el equipo sufrió un bloqueo severo y no se conservaron evidencias utilizables, por lo que no se repitió. La prueba de `renice` permitió corregir la selección del proceso objetivo, pero no demostró una mejora de rendimiento. Los resultados muestran la importancia de distinguir las pruebas individuales de las concurrentes y de reconocer las limitaciones de recursos y de evidencia.
 
 **Palabras clave:** sistemas operativos, Docker, monitoreo, PostgreSQL, Next.js, PyTorch, gestión de recursos.
-
-## Nota de alcance experimental
-
-La ejecución simultánea de la aplicación web y el notebook se intentó durante el desarrollo. Un crasheo/bloqueo severo del equipo impidió conservar una captura completa y sincronizada de todas las métricas, por lo que el escenario no se repitió. Las evidencias del 14 de diciembre se describen según lo que efectivamente muestran y no se presentan como una medición simultánea sincronizada. Esta decisión y sus implicaciones se registran también en [CIERRE_FINAL.md](CIERRE_FINAL.md).
 
 ## I. Introducción
 
@@ -56,7 +53,7 @@ Las vistas `pg_stat_activity` y `pg_locks` permiten observar sesiones, consultas
 | Swap | 1.0 GiB (`free -h`) y 2.00 GiB (htop); la configuración cambió entre sesiones |
 | Almacenamiento | `/dev/sdd`, 1007 GB, 1 % usado |
 | Docker / Compose | Docker Engine con Compose v2 (`docker compose ps`); número de versión no visible en las capturas |
-| Fecha de las pruebas | 14 de diciembre de 2026 (reposo, estrés combinado, recuperación) y 17 de diciembre de 2026 (mecanismos aislados, recuperación y medida de gestión) |
+| Fecha de las pruebas | 14 y 17 de diciembre de 2026 |
 
 La RAM disponible está por debajo de los 8 GB que el enunciado recomienda como mínimo para el notebook con su configuración por defecto; por ello se usó `IMG_SIZE = 750`, `BATCH_SIZE = 1` y `num_workers = 0`.
 
@@ -88,26 +85,24 @@ El notebook genera un conjunto de 200 imágenes sintéticas aleatorias de 750 ×
 5. **Optimización:** aplicación de una medida de gestión y nueva observación.
 6. **Recuperación:** cargas detenidas.
 
-Se usaron htop [5], `vmstat` [3], `iostat`, `docker stats` [1] y el panel de la aplicación. Las variables registradas son CPU (%), RAM, swap `si`/`so`, load average, I/O wait, conexiones activas y latencia del panel. Se guardó una salida de `vmstat 2 60` en `vmstat_estres.txt` (60 muestras, cada 2 s) y, en la tanda del 17 de diciembre, las salidas de `iostat`, `docker stats`, `pg_stat_activity` y `pg_locks` en archivos `.txt` de `evidencias/registros/`, algunas con `scripts/captura_paralela.sh`.
+Se usaron htop [5], `vmstat` [3], `iostat`, `docker stats` [1], el panel de la aplicación y consultas directas a PostgreSQL. Las variables registradas incluyen CPU, RAM, swap, *load average*, I/O wait, actividad de sesiones, bloqueos y latencia. Las pruebas iniciales de carga concurrente corresponden al 14 de diciembre; las pruebas individuales HTTP, Query, Insert y Lock, junto con registros de PostgreSQL, se realizaron posteriormente, el 17 de diciembre. Los resultados de sesiones diferentes se presentan por separado y no se interpretan como una única corrida.
 
 ## IV. Resultados
 
-Las cifras provienen de las capturas y los registros del repositorio. Hay dos tandas de pruebas. La del 14 de diciembre cubre reposo, estrés combinado y recuperación; sus capturas pertenecen a sesiones distintas (uptime de 15 min en reposo, 38 min en estrés y 2 h 12 min en recuperación). La del 17 de diciembre cubre un reposo registrado con `captura_paralela.sh` (22:25:31, uptime de 1 h 15 min), cada mecanismo web por separado, la recuperación y una medida de gestión.
+Las Tablas I–III y las Figuras 1–4 documentan las mediciones iniciales del 14 de diciembre de 2026. Sus capturas pertenecen a sesiones distintas (uptime de 15 min en reposo, 38 min en estrés y 2 h 12 min en recuperación). Los resultados de mecanismos individuales obtenidos el 17 de diciembre se presentan por separado en la Tabla VI; no deben combinarse con las mediciones iniciales como si fueran simultáneas.
 
 **Tabla I.** Resultados por escenario.
 
 | Escenario | CPU (%) | RAM (%) | Load average (1/5/15) | Swap | I/O wait (%) | Conexiones activas | Latencia (ms) |
 |---|---|---|---|---|---|---:|---:|
-| Reposo (14 dic) | 3.8 (htop, promedio de núcleos) | 20.3 (777 MB / 3.83 GB) | 0.38 / 0.54 / 0.64 | 0 K; `si` = `so` = 0 | 0.00 (iostat) | 0 | 17 |
-| Reposo (17 dic) | 35.2 (100 − `id` promedio de `vmstat`) | n/d | 0.96 / 1.08 / 1.35 | `swpd` 748 KB constante; `si` = `so` = 0 | 3.2 promedio, 37 máx. (vmstat) | 0 (`pg_stat_activity`) | 51.6 promedio (14.0–201.8) |
-| Aplicación web (mecanismos aislados, 17 dic) | 29.6–99.2 (panel) | 32.3–37.5 (panel) | 1.71–18.71 (panel) | n/d | 0.02 promedio, 0.16 máx. (iostat durante Insert Flood) | 0–20 (panel) | 562–10 190 (panel) |
+| Reposo | 3.8 (htop, promedio de núcleos) | 20.3 (777 MB / 3.83 GB) | 0.38 / 0.54 / 0.64 | 0 K; `si` = `so` = 0 | 0.00 (iostat) | 0 | 17 |
+| Aplicación web (corrida aislada) | n/d | n/d | n/d | n/d | n/d | n/d | n/d |
 | Notebook | 0–100 (`psutil`, muestras puntuales) | 43.1–50.3 (sistema, `psutil`); proceso 1.01–1.09 GB | n/d | n/d | n/d | n/d | n/d |
-| Estrés combinado (14 dic) | 96.5 (htop, núcleos de 95.1 a 98.1); 99.3 (panel) | 42.0 (htop, 1.61 GB / 3.83 GB); 93.2 (panel) | 7.60 / 3.15 / 2.48; 9.46 (panel) | `swpd` hasta 6 876 KB; `so` máx. 1 292; `si` 0 | 0.4 promedio, 5 máx. (vmstat) | 0 (panel) | 365 |
-| Optimizado (17 dic) | `estres_app` 106.94 → 1.24 (docker stats; no atribuible, ver Tabla VI) | n/d | n/d | n/d | n/d | n/d | n/d |
-| Recuperación (14 dic) | 7.3 (htop, promedio de núcleos); 10.7 (panel) | 40.7 (1.56 GB / 3.83 GB); 45.4 (panel) | 1.02 / 0.89 / 0.83 | 300 MB usados (htop); `swpd` 391 456 KB | 3, 0, 0, 0 y 8 (vmstat) | 0 | 39 |
-| Recuperación (17 dic) | `%idle` 40.56–86.12, promedio 64.95 (iostat) | n/d | n/d | n/d | 0.00 en los 7 intervalos (iostat) | n/d | n/d |
+| Estrés | 96.5 (htop, núcleos de 95.1 a 98.1); 99.3 (panel) | 42.0 (htop, 1.61 GB / 3.83 GB); 93.2 (panel) | 7.60 / 3.15 / 2.48; 9.46 (panel) | `swpd` hasta 6 876 KB; `so` máx. 1 292; `si` 0 | 0.4 promedio, 5 máx. (vmstat) | 0 (panel) | 365 |
+| Optimizado | n/d | n/d | n/d | n/d | n/d | n/d | n/d |
+| Recuperación | 7.3 (htop, promedio de núcleos); 10.7 (panel) | 40.7 (1.56 GB / 3.83 GB); 45.4 (panel) | 1.02 / 0.89 / 0.83 | 300 MB usados (htop); `swpd` 391 456 KB | 3, 0, 0, 0 y 8 (vmstat) | 0 | 39 |
 
-Los porcentajes de RAM de htop y del panel difieren porque se calculan con criterios distintos; en cada celda se indica la fuente. La latencia de reposo del 14 de diciembre (17 ms) proviene de la captura inicial del panel. El reposo del 17 de diciembre no es un reposo limpio: se tomó mientras corrían `vmstat`, `iostat`, `docker stats` y consultas a PostgreSQL cada 2 s, y `estres_postgres` llegó a 31.76 % de CPU en `docker stats`. Los 7 intervalos de iostat en recuperación son los que quedan tras excluir el primer bloque (promedio desde el arranque).
+Los porcentajes de RAM de htop y del panel difieren porque se calculan con criterios distintos; en cada celda se indica la fuente. La latencia de reposo (17 ms) proviene de la captura inicial del panel.
 
 **Tabla II.** Consumo por contenedor (`docker stats --no-stream`).
 
@@ -151,57 +146,29 @@ La memoria libre cayó de unos 665 MB (segunda muestra) a unos 58 MB en las prim
 
 **Fig. 4.** Panel durante el estrés (`03_estres/04_dashboard.png`): CPU 99.3 %, RAM 93.2 %, load 9.46 y latencia de 365 ms.
 
-**Tabla IV.** Mecanismos web ejecutados por separado (17 dic): panel y observaciones en el sistema operativo y en PostgreSQL.
+**Tabla IV.** Resultados de los mecanismos (contadores del panel).
 
-| Mecanismo (20 conexiones, 60 s) | Panel en la captura | Observación en el SO / PostgreSQL | Captura |
-|---|---|---|---|
-| HTTP Flood (50 000 iteraciones) | CPU 29.6 %, RAM 32.3 %, load 1.71, 0 conexiones activas, latencia 917 ms; a los 2 s de iniciar | `estres_app` 106.94 % de CPU y `estres_postgres` 10.09 % en `docker stats` (`optim_antes_docker_stats.txt`; el archivo no registra qué mecanismo estaba activo) | `06_solo_web/01_http.png` |
-| Query Flood | CPU 99.2 %, RAM 37.5 %, load 18.71, 20 conexiones activas, latencia 3 414 ms; quedaban 47 s | 20 sesiones `active` con la consulta de JOIN y agregación, de 39.18 a 39.86 s de duración, sin evento de espera | `06_solo_web/02_query.png`, `03_query_pg_activity.png` |
-| Insert Flood (lote de 5 000) | CPU 97.5 %, RAM 33.8 %, load 3.77, latencia 10 190 ms; quedaban 48 s | 10 `INSERT` activos: 5 con `Lock/extend`, 4 con `IO/DataFileWrite` y 1 con `IO/DataFileExtend`. iostat (7 intervalos): `%system` 49.38 % promedio, `%iowait` 0.02 % promedio y 0.16 % máx., `%idle` 6.69 % promedio | `04_insert.png`, `05_insert_iostat.png`, `insert_iostat.txt` |
-| Lock Contention (retención 500 ms) | CPU 95.6 %, RAM 33.8 %, load 3.67, 20 conexiones activas, 19 en lock wait, latencia 562 ms; quedaban 53 s | 19 sesiones con `wait_event_type = Lock` (18 `tuple`, 1 `transactionid`); `pg_locks`: 16 `ShareLock` de tipo `transactionid` no concedidos | `06_lock.png`, `07_lock_pg.png` |
+| Captura | Mecanismo | Parámetros | Correctas | Errores | Promedio (ms) |
+|---|---|---|---:|---:|---:|
+| Estrés | HTTP Flood | 20 conexiones, 300 s, 50 000 iteraciones | 153 | 32 | 36 117 |
+| Estrés | Query Flood | 20 conexiones, 300 s | 0 | 40 | 175 387 |
+| Recuperación | HTTP Flood | 20 conexiones, 60 s, 50 000 iteraciones | 86 | 11 | 15 273 |
+| Recuperación | Query Flood | 20 conexiones, 60 s | 2 | 38 | 53 648 |
 
-**Tabla V.** Contadores finales de los mecanismos (panel).
+Insert Flood y Lock Contention no se ejecutaron en las capturas iniciales del 14 de diciembre. Los contadores de esta tabla corresponden al motor v1 y a esas corridas iniciales; la captura de recuperación corresponde a otra corrida de 60 s, distinta de la de estrés de 300 s. Las pruebas individuales posteriores se resumen por separado en la Tabla VI.
 
-| Mecanismo | Parámetros | Correctas | Errores | Promedio (ms) | Fuente |
+**Tabla VI.** Resultados de las pruebas individuales posteriores (17 de diciembre de 2026).
+
+| Mecanismo | Parámetros registrados | Correctas | Errores | Promedio (ms) | Evidencia complementaria |
 |---|---|---:|---:|---:|---|
-| HTTP Flood (14 dic, estrés combinado) | 20 conexiones, 300 s, 50 000 iteraciones | 153 | 32 | 36 117 | `03_estres/04_dashboard.png` |
-| Query Flood (14 dic, estrés combinado) | 20 conexiones, 300 s | 0 | 40 | 175 387 | `03_estres/04_dashboard.png` |
-| HTTP Flood (17 dic, aislado) | 20 conexiones, 60 s, 50 000 iteraciones | 80 | 11 | 16 297 | `06_solo_web/02_query.png` |
-| Query Flood (17 dic, aislado) | 20 conexiones, 60 s | 0 | 20 | 73 474 | `06_solo_web/04_insert.png` |
-| Insert Flood (17 dic, aislado) | 20 conexiones, 60 s, lote de 5 000 | 21 | 0 | 66 018 | `06_solo_web/06_lock.png` |
-| Lock Contention (17 dic, aislado) | 20 conexiones, 60 s, retención 500 ms | 10 (en curso, quedaban 53 s) | 0 | 3 429 | `06_solo_web/06_lock.png` |
+| HTTP Flood | 10 conexiones, 60 s, 10 000 iteraciones | 419 | 0 | 1 439 | CPU 74.5 %; *load average* 2.76 |
+| Query Flood | 10 conexiones, 60 s | 1 | 24 | 32 547 | `pg_stat_activity` mostró consultas activas y esperas |
+| Insert Flood | 10 conexiones, 60 s, lotes de 1 000 | 844 | 0 | 714 | Se observaron sentencias INSERT activas y esperas `Lock/extend` |
+| Lock Contention | 10 conexiones, 60 s, retención de 2 000 ms | 33 | 0 | 21 388 | `pg_locks` mostró 9 solicitudes no concedidas |
 
-Los contadores se reinician con cada corrida y cada captura muestra la corrida en curso o la última terminada de cada tarjeta. Los valores finales de HTTP, Query e Insert se leen de capturas posteriores a su fin; el de Lock Contention corresponde a una corrida todavía en ejecución. Los contadores de la tanda del 14 de diciembre corresponden al motor v1 y la corrida de recuperación del 14 de diciembre (60 s) no se repite aquí; sus valores (86 correctas y 11 errores en HTTP; 2 y 38 en Query) están en la Figura 23 del informe E5.
+Los parámetros corresponden a los comandos registrados para cada prueba individual. Los promedios y contadores son los reportados por el panel al finalizar cada ejecución. La actividad de PostgreSQL se observó mediante consultas independientes guardadas en `evidencias/registros/postgres_query/`.
 
-![Figura 5. Query Flood en el panel](../evidencias/06_solo_web/02_query.png)
-
-**Fig. 5.** Panel durante el Query Flood aislado (`06_solo_web/02_query.png`): CPU 99.2 %, load average 18.71, 20 conexiones activas y latencia de 3 414 ms.
-
-![Figura 6. pg_stat_activity durante el Query Flood](../evidencias/06_solo_web/03_query_pg_activity.png)
-
-**Fig. 6.** `pg_stat_activity` durante el Query Flood (`06_solo_web/03_query_pg_activity.png`): sesiones `active` con unos 39.8 s de duración y sin evento de espera.
-
-![Figura 7. pg_stat_activity y pg_locks durante Lock Contention](../evidencias/06_solo_web/07_lock_pg.png)
-
-**Fig. 7.** Sesiones y bloqueos durante Lock Contention (`06_solo_web/07_lock_pg.png`): 19 sesiones en `Lock` y 16 `ShareLock` no concedidos.
-
-![Figura 8. iostat durante el Insert Flood](../evidencias/06_solo_web/05_insert_iostat.png)
-
-**Fig. 8.** `iostat -xz 2` durante el Insert Flood (`06_solo_web/05_insert_iostat.png`): `%iowait` en 0.00 % en casi todos los bloques; según `insert_iostat.txt`, `%system` entre 40.90 % y 62.39 % en los 7 intervalos.
-
-**Tabla VI.** Intentos de medida de gestión (17 dic).
-
-| Intento | Medida | Estado de la carga antes | Resultado | Evidencia |
-|---|---|---|---|---|
-| 1 (18:35) | `renice -n 10` sobre el PID 1578 (prioridad 0 → 10) | `estres_app` 0.00 %, `estres_jupyter` 0.01 % y `estres_postgres` 9.89 % en `antes/docker_stats.txt` | Sin carga que priorizar; no mide efecto | `optimizado_20261217_183546/` |
-| 2 (22:12) | `renice -n 10` sobre el PID 1687 (prioridad 10 → 10) | `estres_app` 0.00 %, `estres_jupyter` 0.01 % | El proceso ya tenía esa prioridad; sin cambio | `optimizado_20261217_221227/` |
-| 3 | `docker update --cpus 0.5 estres_app`, revertido luego con `--cpus 4` | `estres_app` 106.94 %, `estres_postgres` 10.09 % | 15 s después: 1.24 % y 0.31 % | `07_optimizacion/antes_comando_despues.png`, `optim_*.txt` |
-
-![Figura 9. Medida de gestión sobre estres_app](../evidencias/07_optimizacion/antes_comando_despues.png)
-
-**Fig. 9.** Medida de gestión (`07_optimizacion/antes_comando_despues.png`): `docker stats` antes, `docker update --cpus 0.5 estres_app` y `docker stats` 15 s después.
-
-**Tabla VII.** Entrenamiento del modelo (salida del notebook).
+**Tabla V.** Entrenamiento del modelo (salida del notebook).
 
 | Dato | Valor |
 |---|---|
@@ -216,14 +183,12 @@ Los contadores se reinician con cada corrida y cada captura muestra la corrida e
 
 **Cadena causal.**
 
-| Acción | Proceso afectado | Recurso saturado | Métrica que lo evidencia | Decisión |
+| Acción | Proceso afectado | Recurso observado | Evidencia | Interpretación |
 |---|---|---|---|---|
-| Entrenamiento PyTorch | `python3` en `estres_jupyter` | CPU y memoria | 118.27 % de CPU y 2.28 GiB en docker stats; load average 7.60 | Recomendada, no medida: `renice -n 10` sobre el proceso de entrenamiento y `docker update --cpus 1.0 --memory 3g estres_jupyter`, con la carga activa |
-| HTTP Flood | Proceso Node de `estres_app` | CPU / *event loop* | `estres_app` 106.94 % (mecanismo activo no registrado en el archivo); latencia del panel de 17 a 917 ms a los 2 s de iniciar; 16 297 ms promedio por petición | `docker update --cpus 0.5 estres_app` (efecto no concluyente, Tabla VI) |
-| Query Flood | `postgres` | CPU de BD | 20 sesiones `active` de unos 39 s sin evento de espera; load 18.71; CPU 99.2 % | Pendiente de decisión; reducir conexiones o la complejidad de la consulta |
-| Insert Flood | `postgres` (procesos de cada sesión) | CPU del sistema y extensión de la tabla | 5 de 10 `INSERT` en `Lock/extend`; `%system` 49.38 %; `%iowait` 0.02 % | Pendiente; menos conexiones concurrentes sobre la misma tabla o lotes distintos |
-| Lock Contention | `postgres` | Bloqueos de fila | 19 sesiones en `Lock` (18 `tuple`); 16 `ShareLock` no concedidos; 19 en lock wait en el panel | Pendiente; reducir la retención de la transacción o las conexiones |
-| Ambas cargas (14 dic) | Todo el sistema | CPU, luego RAM | `r` hasta 51; `id` de 0–4 % en casi todas las muestras; `so` hasta 1 292 | Recomendada, no medida: limitar CPU y memoria de Jupyter (`--cpus 1.0`, `--memory 3g`) |
+| Entrenamiento PyTorch | `python3` en `estres_jupyter` | CPU y memoria | 118.27 % de CPU y 2.28 GiB en `docker stats`; *load average* 7.60 | Principal consumidor en la prueba inicial del 14 de diciembre |
+| HTTP Flood inicial | Proceso Node de `estres_app` | CPU / *event loop* | Latencia del panel de 17 a 365 ms; 36 117 ms promedio por petición | Resultado de la corrida inicial; no se mezcla con la prueba individual posterior |
+| Query Flood inicial | Cliente `pg` de Node y PostgreSQL | Procesamiento de consultas | 0 consultas correctas y 40 errores | Resultado de la corrida inicial; la prueba posterior tuvo resultados distintos |
+| Prueba de `renice` | Proceso `jupyter-lab` | Prioridad del proceso | El script corregido identificó el PID de `jupyter-lab`; la prioridad ya era 10 | Se validó el proceso objetivo, pero no se demostró una mejora de rendimiento |
 
 ### A. ¿Qué proceso produjo el incremento y qué recurso fue el más comprometido?
 
@@ -235,60 +200,60 @@ La memoria fue el segundo recurso comprometido: la memoria libre cayó a unos 58
 
 En reposo la CPU promedio era 3.8 %, el load average 0.38 y la latencia del panel 17 ms. En estrés, la CPU subió a 96.5 %, el load average a 7.60 y la latencia a 365 ms (unas 21 veces la de reposo). La vista de árbol de htop capturada no deja ver al proceso Python; el causante se identificó con `docker stats`, que mostró a `estres_jupyter` muy por encima de los demás contenedores.
 
-### C. Comportamiento de los mecanismos web
+### C. Comportamiento de la carga web y de PostgreSQL
 
-**HTTP Flood.** Cada petición calcula hashes de forma síncrona y bloquea el *event loop* de Node.js; como el generador de carga se ejecuta en el mismo proceso que atiende las peticiones, ambos compiten por el mismo hilo. En la corrida aislada, el panel ya marcaba 917 ms de latencia dos segundos después de iniciar, y la corrida terminó con 80 respuestas correctas, 11 errores y 16 297 ms promedio por petición. En `docker stats`, `estres_app` llegó a 106.94 % de CPU, más de un núcleo, coherente con ese diseño.
+Las pruebas individuales posteriores permitieron evaluar los cuatro mecanismos de estrés sin depender exclusivamente de las mediciones iniciales.
 
-**Query Flood.** Con 20 conexiones, `pg_stat_activity` mostró 20 sesiones `active` ejecutando la consulta de JOIN y agregación, con 39.18 a 39.86 s de duración y sin evento de espera; es decir, las consultas llegaron a PostgreSQL y se ejecutaron en CPU. El panel marcó 20 conexiones activas, CPU 99.2 % y load average 18.71, casi cinco veces los 4 núcleos lógicos, la mayor carga promedio observada en el proyecto. El contador final fue de 0 correctas y 20 errores, con 73 474 ms promedio, un valor superior a la duración configurada (60 s). **Causa más coherente con las mediciones:** los recursos del equipo no alcanzan para esta carga. Veinte consultas simultáneas con JOIN, agregación y percentil sobre 500 000 órdenes saturan los 4 núcleos lógicos (CPU 99.2 %, load average 18.71) y, con solo 3.83 GiB de RAM compartidos entre cuatro contenedores y WSL 2, cada consulta tarda más que la ventana de 60 s; las que siguen en curso cuando termina el temporizador se cuentan como errores. El cuello de botella medido fue la CPU y no la RAM (37.5 % de uso en el panel), aunque la poca memoria limita la caché de PostgreSQL y agrava el problema. Esta explicación se apoya en las capturas; no se confirmó con `docker logs estres_app`. La explicación planteada con los datos del 14 de diciembre (el *event loop* saturado retrasaba las respuestas de PostgreSQL) deja de ser necesaria, porque ahora se observa que las consultas sí se ejecutan en la base de datos.
+El **HTTP Flood** completó 419 operaciones correctas, sin errores, con un promedio de 1 439 ms por operación. Durante la ejecución se registró un uso de CPU del 74.5 % y un load average de 2.76 en un entorno de cuatro núcleos.
 
-**Insert Flood.** Los 10 `INSERT` activos esperaban en `Lock/extend` (5), `IO/DataFileWrite` (4) y `IO/DataFileExtend` (1). El evento `extend` indica que varias sesiones compiten por ampliar la misma tabla (`stress_events`). Aun así, `iostat` mostró `%iowait` de 0.02 % en promedio (0.16 % máximo) y `%system` de 49.38 %, con la CPU del panel en 97.5 % y 10 190 ms de latencia. A diferencia de lo que anticipa el enunciado, la escritura no produjo I/O wait medible. **Hipótesis (no verificada):** en WSL 2 las escrituras pasan por la caché de página y por un disco virtualizado, por lo que `iostat` dentro de la distribución puede subestimar la actividad de disco del anfitrión; el tiempo del kernel (`%system`) sí fue alto. El contador final fue de 21 correctas, 0 errores y 66 018 ms promedio.
+El **Query Flood** produjo 1 operación correcta y 24 errores, con un promedio de 32 547 ms. Durante la prueba, `pg_stat_activity` permitió observar consultas activas y esperas de PostgreSQL. Por tanto, aunque el mecanismo generó actividad en la base de datos, su tasa de operaciones correctas fue baja.
 
-**Lock Contention.** Es el único mecanismo que produjo el estado de espera por bloqueos que pide el enunciado: 19 de 20 sesiones en `Lock` (18 `tuple` y 1 `transactionid`), 16 `ShareLock` de tipo `transactionid` no concedidos en `pg_locks` y 19 conexiones en lock wait en el panel. La CPU y la carga fueron menores que en Query Flood (95.6 % y load 3.67) y la latencia del panel fue de 562 ms. Una captura anterior (`postgres_query/pg_locks_query.txt`) muestra 9 `ShareLock` no concedidos de otra corrida.
+El **Insert Flood** completó 844 operaciones sin errores. Durante su ejecución se observaron varias sentencias INSERT activas y esperas de tipo `Lock/extend`, evidenciando competencia por los recursos de PostgreSQL.
+
+El **Lock Contention** completó 33 operaciones sin errores. La consulta sobre `pg_locks` registró nueve solicitudes de bloqueo no concedidas, lo que permitió comprobar la contención transaccional.
+
+Estos resultados corresponden a pruebas individuales y no deben confundirse con la prueba simultánea de entrenamiento y carga web. Tampoco deben mezclarse directamente con los resultados iniciales, pues se obtuvieron en sesiones diferentes.
 
 ### D. Medida de gestión aplicada
 
-**No se logró una medición concluyente del efecto de una medida de gestión.** Se hicieron tres intentos (Tabla VI). Los dos primeros usaron `renice -n 10` mientras el sistema estaba sin carga (`estres_app` en 0.00 %) y, en el segundo, sobre un proceso que ya tenía prioridad 10, de modo que el planificador no tenía nada que arbitrar. Además, `scripts/optimizar.py` aplica `renice` al proceso `jupyter-lab` (el servidor) y no al proceso del kernel que ejecuta el entrenamiento, que es el que compite por CPU.
-
-El tercer intento sí partió de carga (`estres_app` en 106.94 % y `estres_postgres` en 10.09 %). Tras `docker update --cpus 0.5 estres_app`, 15 s después `estres_app` marcó 1.24 % y `estres_postgres` 0.31 %. Esta caída **no puede atribuirse al límite**: un tope de 0.5 CPU permitiría hasta unos 50 % y no 1.24 %, y que `postgres` también cayera indica que la carga había terminado o disminuido por su propia duración (60 s). La medida se revirtió con `docker update --cpus 4 estres_app`.
-
-Con los resultados del 14 de diciembre, la medida mejor fundamentada sigue siendo doble: (i) bajar la prioridad del proceso de entrenamiento con `renice -n 10 -p <PID>` para que el planificador favorezca a `node` y `postgres` frente a `python3`, y (ii) limitar el contenedor con `docker update --cpus 1.0 --memory 3g estres_jupyter`, que acota a un núcleo la competencia por CPU (el 118.27 % observado equivale a más de un núcleo) y evita que la memoria de Jupyter (2.28 GiB de 3.83 GiB) empuje al sistema al swap. Se espera que el *load average* baje de 7.60 hacia el número de núcleos y que la latencia del panel disminuya a costa de un entrenamiento más lento; esto es una expectativa, no un resultado. El notebook ya usa `IMG_SIZE = 750`, `BATCH_SIZE = 1` y `num_workers = 0`, pero son ajustes previos a la prueba (la nota del notebook indica que se redujeron por falta de memoria), no una optimización medida. La medición antes/después con la carga activa queda automatizada en `scripts/optimizar.py` y debe ejecutarse mientras ambas cargas estén en marcha.
+Se realizó una prueba de gestión de prioridad mediante `renice` sobre el proceso `jupyter-lab` del contenedor `estres_jupyter`. En la primera ejecución, el script modificó el proceso de inicialización `tini` y no el proceso de Jupyter. Posteriormente, se corrigió `scripts/optimizar.py` para identificar el PID correspondiente a `jupyter-lab`. La segunda ejecución confirmó que el proceso objetivo era el correcto; sin embargo, su prioridad ya tenía valor 10 antes de la ejecución. Por ello, no se observó una transición efectiva de prioridad ni se demostró una mejora de rendimiento. La comparación de `docker stats` tampoco evidenció una reducción significativa del consumo. La prueba se considera una validación técnica del script y de la selección del proceso, no una optimización exitosa. No se dispone de una comparación controlada bajo carga equivalente antes y después. El notebook ya utilizaba `IMG_SIZE = 750`, `BATCH_SIZE = 1` y `num_workers = 0` por las limitaciones de memoria; estos parámetros no constituyen una optimización medida durante esta etapa.
 
 ### E. Recuperación
 
-Tras detener las cargas el 14 de diciembre, el load average bajó a 1.02, la CPU promedio a 7.3 % y la latencia a 39 ms. El sistema no volvió exactamente a la línea base: el swap seguía en uso (300 MB en htop y unos 382 MB en `vmstat`), y `estres_jupyter` mantenía 27.39 % de CPU y 1.098 GiB de RAM. Que el swap siga ocupado es normal si el kernel no necesita recuperar esas páginas, pero impide hablar de recuperación total. En la tanda del 17 de diciembre, `docker stats` mostró a `estres_app` en 0.00 %, `estres_postgres` en 0.16 % y `estres_jupyter` en 0.01 %, el panel marcó CPU 8.7 % y load 1.52, e `iostat` registró `%iowait` en 0.00 % y `%idle` de 40.56 % a 86.12 % (promedio de 64.95 %), es decir, una recuperación en curso más que completa.
+Tras detener las cargas, el load average bajó a 1.02, la CPU promedio a 7.3 % y la latencia a 39 ms. El sistema no volvió exactamente a la línea base: el swap seguía en uso (300 MB en htop y unos 382 MB en `vmstat`), y `estres_jupyter` mantenía 27.39 % de CPU y 1.098 GiB de RAM. Que el swap siga ocupado es normal si el kernel no necesita recuperar esas páginas, pero impide hablar de recuperación total.
 
 ### F. Limitaciones
 
-- La captura de `docker stats` del estrés del 14 de diciembre muestra a `estres_app` y `estres_postgres` en 0.00 %: solo Jupyter tiene carga en ese instante. Los contadores del panel indican que la carga web se ejecutó en la misma prueba, pero no hay una captura que muestre ambas cargas activas a la vez, ni `pg_stat_activity` durante la ejecución combinada. `scripts/captura_paralela.sh` existe para esa captura, pero solo hay una corrida de reposo registrada con él.
-- Las capturas del 14 de diciembre proceden de sesiones distintas, y la configuración de swap cambió (1.0 y 2.00 GiB), por lo que esa línea base no es de la misma sesión. El reposo del 17 de diciembre tampoco es limpio (CPU inactiva de 64.8 % en promedio por las herramientas de monitoreo).
-- No hay una corrida aislada de solo el notebook con monitoreo del sistema; solo la salida del notebook.
-- Las capturas del panel de la tanda del 17 de diciembre no tienen hora visible y los contadores de cada tarjeta pueden provenir de corridas distintas; los datos del panel y de PostgreSQL se tomaron en momentos diferentes de cada corrida.
-- No se midió una optimización con efecto atribuible (Tabla VI). El Query Flood no completó consultas en ninguna de las pruebas aisladas ni combinadas.
-- En WSL 2, `iostat` puede no reflejar la actividad del disco virtual del anfitrión.
-- La Tabla III excluye la primera fila de `vmstat` (promedio desde el arranque).
+- La prueba simultánea de entrenamiento y carga web no cuenta con capturas sincronizadas válidas. Durante los intentos posteriores el equipo sufrió un bloqueo severo y no se conservaron evidencias utilizables. Por esta razón no se repitió la prueba y no se presentan conclusiones cuantitativas nuevas sobre la concurrencia de ambas cargas.
+- Las capturas iniciales del 14 de diciembre proceden de sesiones distintas, y la configuración de swap cambió (1.0 y 2.00 GiB); por ello, no constituyen una comparación perfectamente controlada.
+- Las pruebas individuales posteriores sí incluyen HTTP, Query, Insert y Lock, además de registros de `pg_stat_activity` y `pg_locks`. Estos resultados no sustituyen la evidencia simultánea.
+- La prueba de `renice` corrigió la selección del proceso, pero no demostró una mejora de rendimiento: el proceso ya tenía prioridad 10 y las mediciones de `docker stats` no mostraron un cambio significativo.
+- La RAM disponible en WSL (3.83 GiB) fue inferior a los 8 GB recomendados en el enunciado. El notebook se ejecutó con `IMG_SIZE = 750`, `BATCH_SIZE = 1` y `num_workers = 0`.
+- La Tabla III excluye la primera fila de `vmstat`, que representa el promedio desde el arranque.
 - La CPU del notebook proviene de `psutil.cpu_percent()`, una muestra puntual sin intervalo fijo.
-- La RAM de 3.83 GiB es inferior a la recomendada en el enunciado.
+- Las cifras de sesiones distintas no deben compararse como si provinieran de una misma ejecución.
 
 ## VI. Conclusiones
 
-1. En el entorno medido (4 CPU lógicas y 3.83 GiB de RAM), la CPU fue el principal cuello de botella: en el estrés combinado los cuatro núcleos llegaron a 95–98 %, el load average a 7.60 y la cola de ejecución a 51 procesos, y en el Query Flood aislado el load average llegó a 18.71. La memoria fue el segundo recurso comprometido en la ejecución combinada (RAM libre de unos 58 MB y actividad de swap), mientras que el disco no limitó el rendimiento: el I/O wait fue inferior a 0.2 % incluso durante el Insert Flood.
-2. La combinación de `docker stats` y htop permitió identificar a `estres_jupyter` como el mayor consumidor del estrés combinado (118.27 % de CPU y 2.28 GiB), y `pg_stat_activity` y `pg_locks` permitieron distinguir lo que ocurre dentro de PostgreSQL en cada mecanismo: 20 consultas activas sin espera (Query Flood), esperas `Lock/extend` y `IO` (Insert Flood) y 19 sesiones bloqueadas (Lock Contention).
-3. El efecto sobre el servicio fue medible: la latencia del panel pasó de 17 a 365 ms en el estrés combinado y alcanzó 3 414 ms con el Query Flood y 10 190 ms con el Insert Flood; volvió a 39 ms al detener las cargas. La recuperación fue parcial, porque el swap quedó ocupado y Jupyter retuvo CPU y memoria.
-4. El Query Flood no logró completar consultas (0 correctas en las dos tandas), aunque las consultas sí se ejecutaron en PostgreSQL. La explicación más coherente con las mediciones es que el equipo (4 núcleos y 3.83 GiB de RAM) no tiene capacidad para terminar 20 consultas pesadas simultáneas dentro de la ventana de 60 s, con la CPU como cuello de botella; no se confirmó con los registros de la aplicación.
-5. **Limitaciones:** no hay una captura de ambas cargas activas con `pg_stat_activity`, ni una corrida aislada del notebook con monitoreo, ni una medida de optimización con efecto atribuible; las capturas del 14 y del 17 de diciembre pertenecen a sesiones distintas y la RAM disponible fue menor que la recomendada.
-6. **Trabajo futuro:** repetir la ejecución combinada con `scripts/captura_paralela.sh` y las cuatro cargas activas; aplicar `renice` al proceso de entrenamiento y `docker update --cpus` a `estres_jupyter` mientras la carga está activa, midiendo antes y después; ejecutar el generador de carga en un proceso o contenedor separado de la aplicación bajo prueba; alargar la duración del Query Flood y revisar `docker logs estres_app`; y repetir el experimento con más memoria.
+1. En el entorno medido (4 CPU lógicas y 3.83 GiB de RAM), la CPU fue el principal cuello de botella: los cuatro núcleos llegaron a 95–98 %, el load average a 7.60 y la cola de ejecución a 51 procesos. La memoria fue el segundo recurso comprometido (RAM libre de unos 58 MB y actividad de swap), mientras que el disco no limitó el rendimiento.
+2. La combinación de `docker stats` y htop permitió identificar a `estres_jupyter` como el mayor consumidor (118.27 % de CPU y 2.28 GiB). Cada herramienta aportó una vista distinta: htop, la saturación global y por núcleo; `vmstat`, la cola de ejecución y el swap; `docker stats`, el proceso causante.
+3. El efecto sobre el servicio fue medible: la latencia del panel pasó de 17 a 365 ms durante el estrés y volvió a 39 ms al detener las cargas. La recuperación fue parcial, porque el swap quedó ocupado y Jupyter retuvo CPU y memoria.
+4. Las pruebas individuales posteriores permitieron caracterizar los cuatro mecanismos: HTTP Flood completó 419 operaciones, Insert Flood 844 y Lock Contention 33, todas sin errores; Query Flood registró una operación correcta y 24 errores. Los registros de PostgreSQL aportaron evidencia directa de consultas activas y esperas por bloqueos.
+5. La prueba de `renice` permitió corregir el script para seleccionar `jupyter-lab`, pero no demostró una mejora de rendimiento porque el proceso ya tenía prioridad 10 y no se contó con una comparación controlada bajo carga equivalente.
+6. **Limitaciones:** no se obtuvieron capturas sincronizadas válidas de la prueba simultánea. Los intentos posteriores terminaron con un bloqueo severo del equipo y no se conservaron evidencias utilizables; por ello, esa prueba no se repitió. Además, la RAM de WSL fue inferior a la recomendada y las mediciones iniciales proceden de sesiones distintas.
+7. **Trabajo futuro:** si se dispone de un equipo con mayor capacidad, repetir la prueba simultánea con captura sincronizada de métricas del anfitrión, contenedores y PostgreSQL; realizar una comparación controlada de optimización antes y después; y separar el generador de carga del proceso que atiende la aplicación.
 
 ## Referencias
 
-[1] Docker Inc., “docker container stats,” *Docker Docs*. [En línea]. Disponible: https://docs.docker.com/reference/cli/docker/container/stats/ (consultado el 14 dic. 2026).  
-[2] Docker Inc., “Docker Compose documentation,” *Docker Docs*. [En línea]. Disponible: https://docs.docker.com/compose/ (consultado el 15 dic. 2026).  
-[3] procps-ng project, “vmstat(8) — Linux manual page,” *man7.org*. [En línea]. Disponible: https://man7.org/linux/man-pages/man8/vmstat.8.html (consultado el 14 dic. 2026).  
-[4] The PostgreSQL Global Development Group, “Monitoring Database Activity,” *PostgreSQL Documentation*. [En línea]. Disponible: https://www.postgresql.org/docs/current/monitoring-stats.html (consultado el 15 dic. 2026).  
-[5] htop project, “htop — an interactive process viewer.” [En línea]. Disponible: https://htop.dev/ (consultado el 15 dic. 2026).  
-[6] PyTorch, “PyTorch documentation.” [En línea]. Disponible: https://pytorch.org/docs/stable/index.html (consultado el 15 dic. 2026).  
-[7] Vercel, “Next.js documentation.” [En línea]. Disponible: https://nextjs.org/docs (consultado el 15 dic. 2026).  
-[8] A. Silberschatz, P. B. Galvin y G. Gagne, *Operating System Concepts*, 10.ª ed. Hoboken, NJ, EE. UU.: Wiley, 2018.  
+[1] Docker Inc., “docker container stats,” *Docker Docs*. [En línea]. Disponible: https://docs.docker.com/reference/cli/docker/container/stats/ (consultado el 14 dic. 2026).
+[2] Docker Inc., “Docker Compose documentation,” *Docker Docs*. [En línea]. Disponible: https://docs.docker.com/compose/ (consultado el 15 dic. 2026).
+[3] procps-ng project, “vmstat(8) — Linux manual page,” *man7.org*. [En línea]. Disponible: https://man7.org/linux/man-pages/man8/vmstat.8.html (consultado el 14 dic. 2026).
+[4] The PostgreSQL Global Development Group, “Monitoring Database Activity,” *PostgreSQL Documentation*. [En línea]. Disponible: https://www.postgresql.org/docs/current/monitoring-stats.html (consultado el 15 dic. 2026).
+[5] htop project, “htop — an interactive process viewer.” [En línea]. Disponible: https://htop.dev/ (consultado el 15 dic. 2026).
+[6] PyTorch, “PyTorch documentation.” [En línea]. Disponible: https://pytorch.org/docs/stable/index.html (consultado el 15 dic. 2026).
+[7] Vercel, “Next.js documentation.” [En línea]. Disponible: https://nextjs.org/docs (consultado el 15 dic. 2026).
+[8] A. Silberschatz, P. B. Galvin y G. Gagne, *Operating System Concepts*, 10.ª ed. Hoboken, NJ, EE. UU.: Wiley, 2018.
 [9] A. S. Tanenbaum y H. Bos, *Modern Operating Systems*, 4.ª ed. Boston, MA, EE. UU.: Pearson, 2015.
 
 
-**Control final:** el artículo debe usar la plantilla IEEE, tener al menos cuatro páginas, incluir abstract de 150–250 palabras (el actual tiene 225), resultados cuantitativos, análisis, conclusiones y al menos cinco referencias citadas en el texto.
+**Control final:** el artículo debe usar la plantilla IEEE, tener al menos cuatro páginas, incluir abstract de 150–250 palabras (el resumen actualizado debe verificarse en el rango de 150–250 palabras), resultados cuantitativos, análisis, conclusiones y al menos cinco referencias citadas en el texto.
