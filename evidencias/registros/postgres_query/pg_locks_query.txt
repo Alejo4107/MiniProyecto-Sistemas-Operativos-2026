@@ -1,0 +1,13 @@
+ pid | tabla |   mode    | granted 
+-----+-------+-----------+---------
+ 805 |       | ShareLock | f
+ 806 |       | ShareLock | f
+ 801 |       | ShareLock | f
+ 798 |       | ShareLock | f
+ 803 |       | ShareLock | f
+ 799 |       | ShareLock | f
+ 807 |       | ShareLock | f
+ 800 |       | ShareLock | f
+ 802 |       | ShareLock | f
+(9 rows)
+

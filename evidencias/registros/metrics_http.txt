@@ -1,0 +1,1 @@
+{"cpu":74.5,"ram":30.9,"load1":2.76,"cores":4,"db":{"active":0,"lockWait":0,"total":1}}

@@ -1,0 +1,4 @@
+Medida: renice
+Resultado:
+1687 (process ID) old priority 10, new priority 10
+

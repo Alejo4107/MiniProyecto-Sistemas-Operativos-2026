@@ -1,0 +1,17 @@
+ pid | state  | wait_event_type |   wait_event   |     duracion     |                                            consulta                                             
+-----+--------+-----------------+----------------+------------------+-------------------------------------------------------------------------------------------------
+ 971 | active | Lock            | extend         | 00:00:00.159634  | INSERT INTO stress_events(user_id, payload) SELECT * FROM unnest($1::int[], $2::text[])
+ 976 | active | Lock            | extend         | 00:00:00.094593  | INSERT INTO stress_events(user_id, payload) SELECT * FROM unnest($1::int[], $2::text[])
+ 970 | active | IO              | DataFileWrite  | 00:00:00.057244  | INSERT INTO stress_events(user_id, payload) SELECT * FROM unnest($1::int[], $2::text[])
+ 977 | active | Lock            | extend         | 00:00:00.051208  | INSERT INTO stress_events(user_id, payload) SELECT * FROM unnest($1::int[], $2::text[])
+ 969 | active | IO              | DataFileExtend | 00:00:00.050883  | INSERT INTO stress_events(user_id, payload) SELECT * FROM unnest($1::int[], $2::text[])
+ 972 | active | Lock            | extend         | 00:00:00.035831  | INSERT INTO stress_events(user_id, payload) SELECT * FROM unnest($1::int[], $2::text[])
+ 973 | active | IO              | DataFileWrite  | 00:00:00.031759  | INSERT INTO stress_events(user_id, payload) SELECT * FROM unnest($1::int[], $2::text[])
+ 974 | active | IO              | DataFileWrite  | 00:00:00.01415   | INSERT INTO stress_events(user_id, payload) SELECT * FROM unnest($1::int[], $2::text[])
+ 992 | idle   | Client          | ClientRead     | 00:00:00.012734  |                                                                                                +
+     |        |                 |                |                  |       SELECT count(*) FILTER (WHERE state='active' AND pid <> pg_backend_pid())::int AS active,+
+     |        |                 |                |                  |              count(*) FILTER (WHERE wait_event_type='
+ 975 | active | Lock            | extend         | -00:00:00.033696 | INSERT INTO stress_events(user_id, payload) SELECT * FROM unnest($1::int[], $2::text[])
+ 968 | active | IO              | DataFileWrite  | -00:00:00.075586 | INSERT INTO stress_events(user_id, payload) SELECT * FROM unnest($1::int[], $2::text[])
+(11 rows)
+

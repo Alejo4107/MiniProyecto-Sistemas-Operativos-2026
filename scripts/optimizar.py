@@ -29,10 +29,13 @@ def apply_change(measure):
     if measure == "memoria":
         return run(["docker", "update", "--memory", "3g", "estres_jupyter"])
     if measure == "renice":
-        pid = run(["docker", "inspect", "-f", "{{.State.Pid}}", "estres_jupyter"]).strip()
-        if pid.isdigit():
-            return run(["renice", "-n", "10", "-p", pid])
-    raise SystemExit("Medida no valida: cpus, memoria o renice")
+        output = run(["docker", "top", "estres_jupyter", "-eo", "pid,comm"])
+        for line in output.splitlines():
+           if "jupyter-lab" in line:
+               pid = line.split()[0]
+               if pid.isdigit():
+                   return run(["renice", "-n", "10", "-p", pid])
+        raise SystemExit("No se encontro el proceso jupyter-lab")
 
 
 def main():
