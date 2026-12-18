@@ -241,7 +241,7 @@ Las capturas y registros de `evidencias/` corresponden a dos tandas de pruebas (
 - La ejecución simultánea se intentó, pero un crasheo severo del equipo impidió conservar una captura completa y sincronizada. Se decidió no repetir el escenario.
 - Se conserva la salida del notebook, pero no una corrida aislada con todas las métricas del sistema capturadas simultáneamente.
 - No hay una medida de gestión con efecto de rendimiento atribuible. El script `renice` corregido identificó `jupyter-lab`, pero la acción registrada no demuestra una mejora bajo carga.
-- El Query Flood terminó con 0 consultas correctas en las dos tandas, aunque PostgreSQL mostró 20 consultas activas.
+- Query Flood mostró 20 consultas activas en una de las corridas iniciales. En la corrida individual instrumentada final del 17 de diciembre terminó con 1 operación correcta y 24 errores. Las ejecuciones se distinguen en el informe E5.
 - Los registros `.txt` del 17 de diciembre están en `evidencias/registros/` (inventario en la sección 5 del informe E5).
 
 ## Solución de problemas
