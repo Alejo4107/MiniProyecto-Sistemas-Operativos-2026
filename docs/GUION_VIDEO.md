@@ -21,8 +21,8 @@ Este guion organiza la grabación; no reemplaza la ejecución real. No afirme qu
 | 02:15–04:15 | Actividad 1: aplicación | Mostrar el dashboard y explicar HTTP Flood, Query Flood, Insert Flood y Lock Contention. Activar mecanismos de forma individual con parámetros controlados y mostrar sus indicadores. |
 | 04:15–05:15 | Análisis de procesos | En `htop` y Docker Stats identificar qué proceso/contendor cambia y qué recurso se afecta. Si está disponible, mostrar `pg_stat_activity` o `pg_locks`. |
 | 05:15–06:30 | Actividad 2: notebook | Mostrar el notebook, la configuración efectiva del entrenamiento y la salida de batches con CPU y RAM. |
-| 06:30–08:30 | Ejecución simultánea | Mantener activas la carga web y el entrenamiento. Mostrar CPU, RAM, load average, swap, I/O y actividad de PostgreSQL. Explicar la competencia por recursos con valores observados. |
-| 08:30–10:15 | Gestión/optimización | Explicar el cuello de botella identificado, aplicar una decisión de gestión realmente ejecutada y comparar las mediciones antes/después. |
+| 06:30–08:30 | Alcance de simultaneidad | Explicar que se intentó ejecutar ambas cargas, pero el equipo sufrió un bloqueo severo y no se conservaron capturas sincronizadas completas. Mostrar el documento de cierre y aclarar que no se repitió el escenario. No presentar capturas de sesiones distintas como si fueran simultáneas. |
+| 08:30–10:15 | Gestión/optimización | Explicar la acción `renice` registrada: el script identificó `jupyter-lab`, pero ya tenía prioridad NI 10. Aclarar que no se demostró una mejora de rendimiento bajo carga. |
 | 10:15–11:15 | Recuperación | Detener los mecanismos desde el dashboard, interrumpir el kernel y mostrar la estabilización del sistema. |
 | 11:15–12:00 | Cierre | Resumir hallazgos, limitaciones y aprendizajes. |
 
@@ -38,11 +38,11 @@ Este guion organiza la grabación; no reemplaza la ejecución real. No afirme qu
 
 ### Entrenamiento y simultaneidad
 
-“El notebook ejecuta un modelo convolucional y muestra información de CPU y memoria durante los batches. Al ejecutar el entrenamiento mientras la aplicación web genera carga, los procesos compiten por los recursos del anfitrión. En esta parte se deben mencionar los valores que realmente aparecen en pantalla y relacionarlos con los procesos observados.”
+“El notebook ejecuta un modelo convolucional y muestra información de CPU y memoria durante los batches. Se intentó ejecutar el entrenamiento junto con la aplicación web, pero el equipo sufrió un bloqueo severo y no se conservaron capturas sincronizadas completas. Por responsabilidad, no se repitió el escenario ni se presentan mediciones de sesiones diferentes como si fueran simultáneas. Los resultados del notebook y de los mecanismos web se explican por separado.”
 
 ### Optimización
 
-“Se identificó el recurso más comprometido con las métricas de htop, vmstat, iostat y Docker Stats. La medida aplicada fue registrada junto con su captura antes y después. Al comparar ambas ventanas se indicaron los valores reales observados.”
+“La acción de gestión `renice` fue corregida para identificar el proceso `jupyter-lab`. La ejecución registrada encontró que ya tenía prioridad NI 10, por lo que no hubo un cambio efectivo de prioridad ni se demostró una mejora de rendimiento. La limitación se declara sin atribuirle un resultado que no fue medido.”
 
 ### Recuperación
 
@@ -52,10 +52,11 @@ Este guion organiza la grabación; no reemplaza la ejecución real. No afirme qu
 
 - [ ] Duración igual o superior a 10 minutos.
 - [ ] Todos los integrantes se presentan y participan.
-- [ ] Se muestran ambos escenarios y su ejecución simultánea.
+- [ ] Se muestran la aplicación web y el notebook por separado.
+- [ ] Se explica la limitación del intento simultáneo sin presentarlo como evidencia completa.
 - [ ] Se muestra monitoreo en reposo, estrés y recuperación.
-- [ ] Se identifica proceso causante, recurso afectado y evidencia.
-- [ ] La optimización mostrada fue realmente aplicada y medida.
+- [ ] Se identifica el recurso afectado y se citan las evidencias correspondientes.
+- [ ] Se explica que la acción `renice` no demostró una mejora bajo carga.
 - [ ] Narración audible y pantalla legible.
 - [ ] No aparecen credenciales ni tokens.
 - [ ] Video publicado en YouTube y enlace agregado al README o a la entrega.
