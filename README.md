@@ -11,8 +11,8 @@ Este repositorio contiene un laboratorio reproducible para observar cómo compit
 | Nombre | Código |
 |---|---|
 | Jose Emanuel Cuervo Buitrago | 2559905 |
-| Jhon David Ceballos | 2559724 |
-| Yate Alejandro Marin Paez | 2559890 |
+| Jhon David Ceballos Yate | 2559724 |
+| Alejandro Marin Paez | 2559890 |
 
 Universidad del Valle, Sede Tuluá · Ingeniería de Sistemas · Sistemas Operativos 2026-2 · Docente: Julian Enrique Castro Segura.
 
