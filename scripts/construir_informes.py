@@ -340,3 +340,5 @@ def build(kind):
 if __name__ == "__main__":
     for k in (sys.argv[1:] or ["ieee", "e5"]):
         build(k)
+
+# Regeneración final de informes: versión actualizada desde los Markdown de docs/.
