@@ -1,4 +1,3 @@
-alejomarin4107@DESKTOP-36132IS:/mnt/a/servidor-bajo-estres$ cat docs/INFORME_IEEE_BASE.md
 # Análisis del comportamiento de un servidor de aplicaciones bajo cargas concurrentes de estrés web y entrenamiento de inteligencia artificial
 
 > **Nota.** Los valores provienen de las capturas de `evidencias/` y de `vmstat_estres.txt`; `n/d` indica un dato que no se midió o que la captura no muestra.
