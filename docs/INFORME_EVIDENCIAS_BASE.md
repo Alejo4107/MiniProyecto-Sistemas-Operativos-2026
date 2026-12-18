@@ -226,7 +226,7 @@ Todos los registros están en `evidencias/registros/`:
 | `vmstat_estres.txt` | 60 muestras de `vmstat 2 60` (≈ 2 min), sin modificar | Estrés combinado, 14 dic |
 | `docker_stats_http.txt`, `metrics_http.txt` | `docker stats --no-stream` y `/api/metrics` (CPU 74.5 %, RAM 30.9 %, load 2.76) | HTTP Flood, 17 dic |
 | `query_pg_activity.txt` | 20 sesiones `active` de unos 39 s | Query Flood, 17 dic |
-| `postgres_query/pg_activity_query.txt` | Consulta de actividad con 0 filas (sin consultas activas en ese momento) | Query Flood, 17 dic |
+| `postgres_query/pg_activity_query.txt` | 4 consultas activas; se observaron esperas IPC MessageQueueSend e IO/BufFileRead | Query Flood, corrida individual final, 17 dic |
 | `postgres_query/pg_activity_insert.txt` | 11 filas; 10 `INSERT` con `Lock/extend` y `IO` | Insert Flood, 17 dic |
 | `insert_iostat.txt` | `iostat -xz` (8 bloques; el primero es el promedio acumulado) | Insert Flood, 17 dic |
 | `lock_pg_activity.txt`, `lock_pg_locks.txt` | 19 sesiones en `Lock`; resumen de `pg_locks` | Lock Contention, 17 dic |
