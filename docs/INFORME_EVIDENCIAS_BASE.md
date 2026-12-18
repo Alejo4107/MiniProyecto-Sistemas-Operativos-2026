@@ -13,11 +13,9 @@ Fecha de entrega: 18 de diciembre de 2026
 
 ## 1. Objetivo
 
-**Alcance del escenario simultáneo:** la ejecución de la aplicación web junto con el entrenamiento de IA se intentó durante el desarrollo, pero el equipo sufrió un crasheo/bloqueo severo y no se conservó una captura sincronizada completa de las métricas. Se decidió no repetir el escenario. Por ello, este informe no presenta las capturas existentes como prueba sincronizada de ambas cargas activas. La limitación y el criterio de cierre se detallan en [CIERRE_FINAL.md](CIERRE_FINAL.md).
-
-
-
 Documentar visualmente el comportamiento del sistema en reposo, durante la generación de carga de cada mecanismo por separado y durante el entrenamiento del notebook, después de una decisión de gestión y durante la recuperación.
+
+**Alcance del escenario simultáneo:** la ejecución de la aplicación web junto con el entrenamiento de IA se intentó durante el desarrollo, pero el equipo sufrió un bloqueo severo y no se conservó una captura sincronizada completa de las métricas. Se decidió no repetir el escenario. Por ello, este informe no presenta las capturas existentes como prueba sincronizada de ambas cargas activas. La limitación y el criterio de cierre se detallan en [CIERRE_FINAL.md](CIERRE_FINAL.md).
 
 ## 2. Entorno de prueba
 
