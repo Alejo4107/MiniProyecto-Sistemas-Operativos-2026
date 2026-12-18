@@ -1,0 +1,64 @@
+ pid  | state  | wait_event_type |       dur       |                               left                               
+------+--------+-----------------+-----------------+------------------------------------------------------------------
+ 3325 | active |                 | 00:00:39.85846  |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3324 | active |                 | 00:00:39.849938 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3335 | active |                 | 00:00:39.800689 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3336 | active |                 | 00:00:39.782645 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3331 | active |                 | 00:00:39.542616 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3338 | active |                 | 00:00:39.478483 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3341 | active |                 | 00:00:39.401338 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3337 | active |                 | 00:00:39.394743 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3330 | active |                 | 00:00:39.388493 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3329 | active |                 | 00:00:39.385149 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3326 | active |                 | 00:00:39.375348 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3328 | active |                 | 00:00:39.373993 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3339 | active |                 | 00:00:39.366419 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3340 | active |                 | 00:00:39.362704 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3333 | active |                 | 00:00:39.358989 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3343 | active |                 | 00:00:39.354045 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3332 | active |                 | 00:00:39.342308 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3342 | active |                 | 00:00:39.338625 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3334 | active |                 | 00:00:39.280502 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+ 3327 | active |                 | 00:00:39.182759 |                                                                 +
+      |        |                 |                 | SELECT p.category, o.customer_id % 200 AS bucket, count(*) AS n,+
+      |        |                 |                 |     
+(20 rows)
+

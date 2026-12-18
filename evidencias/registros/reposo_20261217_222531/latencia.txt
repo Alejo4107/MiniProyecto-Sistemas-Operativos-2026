@@ -1,0 +1,36 @@
+22:25:31
+latencia=0.085617s http=200
+22:25:34
+latencia=0.201788s http=200
+22:25:36
+latencia=0.029170s http=200
+22:25:39
+latencia=0.039558s http=200
+22:25:41
+latencia=0.024511s http=200
+22:25:43
+latencia=0.025383s http=200
+22:25:45
+latencia=0.024351s http=200
+22:25:47
+latencia=0.067326s http=200
+22:25:49
+latencia=0.026598s http=200
+22:25:51
+latencia=0.024955s http=200
+22:25:53
+latencia=0.046560s http=200
+22:25:56
+latencia=0.162394s http=200
+22:25:58
+latencia=0.082496s http=200
+22:26:00
+latencia=0.015649s http=200
+22:26:02
+latencia=0.021902s http=200
+22:26:04
+latencia=0.018664s http=200
+22:26:07
+latencia=0.018365s http=200
+22:26:09
+latencia=0.014045s http=200

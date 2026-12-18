@@ -1,0 +1,23 @@
+ pid  | state  | wait_event_type |  wait_event   |                             left                             
+------+--------+-----------------+---------------+--------------------------------------------------------------
+ 3793 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3794 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3795 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3796 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3798 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3801 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3797 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3799 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3800 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3802 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3803 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3805 | active | Lock            | transactionid | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3804 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3808 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3810 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3806 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3811 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3807 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+ 3812 | active | Lock            | tuple         | UPDATE stress_accounts SET balance = balance + 1 WHERE id = 
+(19 rows)
+

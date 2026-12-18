@@ -1,0 +1,3 @@
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O        PIDS
+16fe891cb4e6   estres_app        106.94%   145.9MiB / 3.827GiB   3.72%     5.7MB / 137MB    1.13MB / 4.1kB   23
+b5b67ccfc996   estres_postgres   10.09%    338.6MiB / 3.827GiB   8.64%     134MB / 1.28MB   308MB / 1.25GB   7

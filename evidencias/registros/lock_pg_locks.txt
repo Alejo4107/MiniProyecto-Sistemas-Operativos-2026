@@ -1,0 +1,10 @@
+   locktype    |       mode       | granted | count 
+---------------+------------------+---------+-------
+ relation      | RowExclusiveLock | t       |    34
+ virtualxid    | ExclusiveLock    | t       |    18
+ transactionid | ExclusiveLock    | t       |    17
+ transactionid | ShareLock        | f       |    16
+ relation      | AccessShareLock  | t       |     1
+ tuple         | ExclusiveLock    | t       |     1
+(6 rows)
+

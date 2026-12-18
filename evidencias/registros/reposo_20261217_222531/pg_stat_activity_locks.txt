@@ -1,0 +1,112 @@
+22:25:31
+ pid | state | wait_event_type | wait_event | dur | consulta 
+-----+-------+-----------------+------------+-----+----------
+(0 rows)
+
+  locktype  |      mode       | granted | count 
+------------+-----------------+---------+-------
+ virtualxid | ExclusiveLock   | t       |     1
+ relation   | AccessShareLock | t       |     1
+(2 rows)
+
+22:25:38
+ pid | state | wait_event_type | wait_event | dur | consulta 
+-----+-------+-----------------+------------+-----+----------
+(0 rows)
+
+  locktype  |      mode       | granted | count 
+------------+-----------------+---------+-------
+ virtualxid | ExclusiveLock   | t       |     1
+ relation   | AccessShareLock | t       |     1
+(2 rows)
+
+22:25:42
+ pid | state | wait_event_type | wait_event | dur | consulta 
+-----+-------+-----------------+------------+-----+----------
+(0 rows)
+
+  locktype  |      mode       | granted | count 
+------------+-----------------+---------+-------
+ virtualxid | ExclusiveLock   | t       |     1
+ relation   | AccessShareLock | t       |     1
+(2 rows)
+
+22:25:45
+ pid | state | wait_event_type | wait_event | dur | consulta 
+-----+-------+-----------------+------------+-----+----------
+(0 rows)
+
+  locktype  |      mode       | granted | count 
+------------+-----------------+---------+-------
+ virtualxid | ExclusiveLock   | t       |     1
+ relation   | AccessShareLock | t       |     1
+(2 rows)
+
+22:25:49
+ pid | state | wait_event_type | wait_event | dur | consulta 
+-----+-------+-----------------+------------+-----+----------
+(0 rows)
+
+  locktype  |      mode       | granted | count 
+------------+-----------------+---------+-------
+ virtualxid | ExclusiveLock   | t       |     1
+ relation   | AccessShareLock | t       |     1
+(2 rows)
+
+22:25:53
+ pid | state | wait_event_type | wait_event | dur | consulta 
+-----+-------+-----------------+------------+-----+----------
+(0 rows)
+
+  locktype  |      mode       | granted | count 
+------------+-----------------+---------+-------
+ virtualxid | ExclusiveLock   | t       |     1
+ relation   | AccessShareLock | t       |     1
+(2 rows)
+
+22:25:56
+ pid | state | wait_event_type | wait_event | dur | consulta 
+-----+-------+-----------------+------------+-----+----------
+(0 rows)
+
+  locktype  |      mode       | granted | count 
+------------+-----------------+---------+-------
+ virtualxid | ExclusiveLock   | t       |     1
+ relation   | AccessShareLock | t       |     1
+(2 rows)
+
+22:26:01
+ pid | state | wait_event_type | wait_event | dur | consulta 
+-----+-------+-----------------+------------+-----+----------
+(0 rows)
+
+  locktype  |      mode       | granted | count 
+------------+-----------------+---------+-------
+ virtualxid | ExclusiveLock   | t       |     1
+ relation   | AccessShareLock | t       |     1
+(2 rows)
+
+22:26:04
+ pid  | state  | wait_event_type | wait_event |       dur        |                               consulta                                
+------+--------+-----------------+------------+------------------+-----------------------------------------------------------------------
+ 2357 | active |                 |            | -00:00:00.019782 |                                                                      +
+      |        |                 |            |                  |       SELECT count(*) FILTER (WHERE state='active' AND pid <> pg_back
+(1 row)
+
+  locktype  |      mode       | granted | count 
+------------+-----------------+---------+-------
+ virtualxid | ExclusiveLock   | t       |     1
+ relation   | AccessShareLock | t       |     1
+(2 rows)
+
+22:26:07
+ pid | state | wait_event_type | wait_event | dur | consulta 
+-----+-------+-----------------+------------+-----+----------
+(0 rows)
+
+  locktype  |      mode       | granted | count 
+------------+-----------------+---------+-------
+ virtualxid | ExclusiveLock   | t       |     1
+ relation   | AccessShareLock | t       |     1
+(2 rows)
+

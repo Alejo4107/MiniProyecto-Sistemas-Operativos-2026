@@ -1,0 +1,49 @@
+22:25:31
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O        PIDS
+16fe891cb4e6   estres_app        7.88%     108.8MiB / 3.827GiB   2.78%     1.58MB / 119MB   1.13MB / 4.1kB   23
+413db4862b67   estres_jupyter    0.01%     154.8MiB / 3.827GiB   3.95%     2.43kB / 126B    207MB / 12.3kB   2
+95342ed0075d   estres_pgadmin    0.18%     298.5MiB / 3.827GiB   7.62%     1.65kB / 126B    150MB / 692kB    7
+b5b67ccfc996   estres_postgres   0.87%     270MiB / 3.827GiB     6.89%     118MB / 572kB    230MB / 991MB    7
+
+22:25:40
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O         BLOCK I/O        PIDS
+16fe891cb4e6   estres_app        4.06%     109.4MiB / 3.827GiB   2.79%     1.6MB / 119MB   1.13MB / 4.1kB   23
+413db4862b67   estres_jupyter    0.01%     154.7MiB / 3.827GiB   3.95%     2.43kB / 126B   207MB / 12.3kB   2
+95342ed0075d   estres_pgadmin    0.06%     298.5MiB / 3.827GiB   7.62%     1.65kB / 126B   150MB / 692kB    7
+b5b67ccfc996   estres_postgres   0.48%     270.2MiB / 3.827GiB   6.90%     118MB / 573kB   230MB / 991MB    7
+
+22:25:46
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O        PIDS
+16fe891cb4e6   estres_app        1.69%     109MiB / 3.827GiB     2.78%     1.61MB / 119MB   1.13MB / 4.1kB   23
+413db4862b67   estres_jupyter    0.01%     154.7MiB / 3.827GiB   3.95%     2.43kB / 126B    207MB / 12.3kB   2
+95342ed0075d   estres_pgadmin    0.09%     298.8MiB / 3.827GiB   7.62%     1.65kB / 126B    150MB / 692kB    7
+b5b67ccfc996   estres_postgres   24.46%    270.2MiB / 3.827GiB   6.90%     118MB / 575kB    230MB / 991MB    7
+
+22:25:51
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O        PIDS
+16fe891cb4e6   estres_app        5.24%     114.5MiB / 3.827GiB   2.92%     1.63MB / 119MB   1.13MB / 4.1kB   23
+413db4862b67   estres_jupyter    63.97%    154.9MiB / 3.827GiB   3.95%     2.43kB / 126B    207MB / 12.3kB   2
+95342ed0075d   estres_pgadmin    0.04%     298.5MiB / 3.827GiB   7.62%     1.65kB / 126B    150MB / 692kB    7
+b5b67ccfc996   estres_postgres   0.68%     270.4MiB / 3.827GiB   6.90%     118MB / 576kB    230MB / 991MB    7
+
+22:25:56
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O        PIDS
+16fe891cb4e6   estres_app        8.27%     114.5MiB / 3.827GiB   2.92%     1.64MB / 119MB   1.13MB / 4.1kB   23
+413db4862b67   estres_jupyter    0.30%     155MiB / 3.827GiB     3.96%     2.43kB / 126B    207MB / 12.3kB   4
+95342ed0075d   estres_pgadmin    0.07%     298.5MiB / 3.827GiB   7.62%     1.65kB / 126B    150MB / 692kB    7
+b5b67ccfc996   estres_postgres   31.76%    270.1MiB / 3.827GiB   6.89%     118MB / 578kB    230MB / 991MB    7
+
+22:26:01
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O        PIDS
+16fe891cb4e6   estres_app        4.44%     113.5MiB / 3.827GiB   2.90%     1.66MB / 119MB   1.13MB / 4.1kB   23
+413db4862b67   estres_jupyter    0.00%     154.7MiB / 3.827GiB   3.95%     2.43kB / 126B    207MB / 12.3kB   2
+95342ed0075d   estres_pgadmin    2.25%     298.5MiB / 3.827GiB   7.62%     1.65kB / 126B    150MB / 692kB    7
+b5b67ccfc996   estres_postgres   1.41%     269.8MiB / 3.827GiB   6.88%     118MB / 579kB    230MB / 991MB    7
+
+22:26:06
+CONTAINER ID   NAME              CPU %     MEM USAGE / LIMIT     MEM %     NET I/O          BLOCK I/O        PIDS
+16fe891cb4e6   estres_app        3.38%     114.5MiB / 3.827GiB   2.92%     1.67MB / 119MB   1.13MB / 4.1kB   23
+413db4862b67   estres_jupyter    0.00%     154.8MiB / 3.827GiB   3.95%     2.43kB / 126B    207MB / 12.3kB   2
+95342ed0075d   estres_pgadmin    0.05%     298.5MiB / 3.827GiB   7.62%     1.65kB / 126B    150MB / 692kB    7
+b5b67ccfc996   estres_postgres   13.43%    270MiB / 3.827GiB     6.89%     118MB / 581kB    230MB / 991MB    7
+
