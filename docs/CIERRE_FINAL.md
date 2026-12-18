@@ -29,7 +29,7 @@ Las capturas existentes del 14 de diciembre documentan lo que efectivamente se o
 
 1. No existe una captura sincronizada completa del escenario simultáneo, debido al crasheo severo del equipo y a la decisión de no repetirlo.
 2. Se conserva la salida del notebook, pero no una corrida aislada acompañada de todas las métricas del sistema capturadas en la misma sesión.
-3. Query Flood mostró consultas activas en PostgreSQL, pero terminó sin consultas completadas correctamente en los registros reportados.
+3. Query Flood mostró actividad y esperas en PostgreSQL. En la corrida individual instrumentada del 17 de diciembre terminó con 1 operación correcta y 24 errores; las corridas iniciales tuvieron resultados distintos y se mantienen diferenciadas en el informe E5.
 4. Las mediciones de renice no permiten atribuir una mejora de rendimiento a la modificación de prioridad.
 5. Las capturas de distintas fechas o sesiones no deben interpretarse como mediciones simultáneas ni como una comparación controlada.
 
