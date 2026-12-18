@@ -256,3 +256,4 @@ Tras detener las cargas, el load average bajó a 1.02, la CPU promedio a 7.3 % y
 
 
 **Control final:** el artículo debe usar la plantilla IEEE, tener al menos cuatro páginas, incluir abstract de 150–250 palabras (el resumen actualizado debe verificarse en el rango de 150–250 palabras), resultados cuantitativos, análisis, conclusiones y al menos cinco referencias citadas en el texto.
+
