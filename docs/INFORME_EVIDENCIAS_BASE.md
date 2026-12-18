@@ -194,7 +194,7 @@ Dos ejecuciones previas con `scripts/optimizar.py --medida renice` (`registros/o
 
 **pg_stat_activity y pg_locks.** Query Flood: 20 sesiones `active` de unos 39 s sin evento de espera (Figura 27). Insert Flood: 10 `INSERT` activos con `Lock/extend` (5), `IO/DataFileWrite` (4) y `IO/DataFileExtend` (1). Lock Contention: 19 sesiones en `Lock` (18 `tuple`, 1 `transactionid`) y 16 `ShareLock` no concedidos (Figura 31). El reposo del 17 de diciembre (`reposo_20261217_222531/pg_stat_activity_locks.txt`) muestra 0 sesiones activas y solo 2 bloqueos concedidos de la propia consulta. No hay `pg_stat_activity` de la ejecución combinada con el notebook.
 
-**Query Flood.** En las dos tandas el contador terminó con 0 correctas (14 dic: 40 errores; 17 dic: 20 errores con 73 474 ms promedio, mayor que los 60 s configurados), aunque en PostgreSQL se vieron 20 consultas activas. **Hipótesis (no verificada):** las consultas duran más que la ventana de la prueba y las que siguen en curso al terminar el temporizador se cuentan como errores; requiere revisar `docker logs estres_app`.
+**Query Flood.** En las dos tandas el contador terminó con 0 correctas (14 dic: 40 errores; 17 dic: 20 errores con 73 474 ms promedio, mayor que los 60 s configurados), aunque en PostgreSQL se vieron 20 consultas activas. **Causa más coherente con las mediciones:** el equipo (4 núcleos y 3.83 GiB de RAM compartidos entre cuatro contenedores y WSL 2) no alcanza a terminar 20 consultas pesadas simultáneas dentro de los 60 s; el cuello de botella fue la CPU (99.2 %, load average 18.71) y no la RAM (37.5 % en el panel), aunque la poca memoria limita la caché de PostgreSQL. Las consultas que siguen en curso al terminar el temporizador se cuentan como errores. No se confirmó con `docker logs estres_app`.
 
 **Reposo del 17 de diciembre.** `vmstat` (18 muestras de 2 s, excluyendo la primera): `r` máx. 15, `us` promedio 14.5 %, `sy` 17.7 %, `id` 64.8 %, `wa` promedio 3.2 % (máx. 37 %), `swpd` constante en 748 KB y `si` = `so` = 0. Latencia de `/api/metrics`: 51.6 ms promedio (14.0–201.8 ms, 18 muestras). `docker stats` (7 muestras): `estres_postgres` promedio 10.44 % (máx. 31.76 %), `estres_jupyter` 9.19 % (máx. 63.97 %) y `estres_app` 4.99 %. Este reposo no es limpio porque las propias herramientas de monitoreo generaban actividad; debe usarse con esa advertencia.
 
@@ -252,7 +252,7 @@ Los porcentajes de RAM de htop y del dashboard difieren porque el kernel y la ap
 - Las capturas del panel del 17 de diciembre no tienen hora, y los contadores de cada tarjeta pueden provenir de corridas distintas.
 - No hay una corrida aislada del notebook con monitoreo del sistema.
 - No hay una medida de gestión con efecto atribuible (Figura 32): las dos ejecuciones de `renice` se hicieron sin carga y la reducción de `estres_app` de 106.94 % a 1.24 % no puede atribuirse al límite de 0.5 CPU.
-- El Query Flood terminó con 0 correctas en las dos tandas; la causa propuesta es una hipótesis no verificada.
+- El Query Flood terminó con 0 correctas en las dos tandas; la causa más coherente es la falta de capacidad del equipo (CPU saturada y poca RAM), no confirmada con `docker logs estres_app`.
 - En WSL 2, `iostat` puede subestimar la actividad del disco del anfitrión.
 - El primer bloque de `iostat` y la primera fila de `vmstat` son promedios desde el arranque y no deben leerse como una muestra puntual.
 - La CPU del notebook proviene de `psutil.cpu_percent()`, una muestra puntual sin intervalo fijo, por lo que se ve irregular (0 % a 100 %).
