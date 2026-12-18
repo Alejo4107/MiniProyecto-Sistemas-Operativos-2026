@@ -177,7 +177,7 @@ Los scripts de `scripts/` (Python 3, solo biblioteca estándar) guardan la salid
 python3 scripts/capturar_escenario.py simultaneo --duracion 300
 python3 scripts/optimizar.py --medida cpus --ventana 60
 python3 scripts/resumen_metricas.py evidencias/registros/simultaneo_*
-python3 scripts/construir_pdfs.py        # genera los PDF de E4 y E5 desde docs/
+python3 scripts/construir_informes.py    # genera los Word y PDF de E4 y E5 desde docs/ (python-docx y LibreOffice)
 ```
 
 ## Ejecución simultánea y recuperación
@@ -203,6 +203,8 @@ La optimización que se documente debe corresponder a una acción realmente apli
 │   ├── 03_estres/
 │   ├── 04_entrenamiento/
 │   ├── 05_recuperacion/
+│   ├── 06_solo_web/
+│   ├── 07_optimizacion/
 │   └── registros/               # Salidas de texto (vmstat, iostat, docker stats...)
 ├── notebooks/
 │   └── training_ai_model.ipynb  # Notebook de entrenamiento
@@ -213,6 +215,8 @@ La optimización que se documente debe corresponder a una acción realmente apli
 │   ├── capturar_escenario.py
 │   ├── optimizar.py
 │   ├── resumen_metricas.py
+│   ├── captura_paralela.sh
+│   ├── construir_informes.py
 │   └── construir_pdfs.py
 ├── docs/
 │   ├── GUIA_EJECUCION.md
@@ -234,19 +238,17 @@ El PDF del curso solicita cinco entregables: aplicación web (E1), video narrado
 - **E1 y E3:** código y publicación en este repositorio.
 - **E2:** video de ejecución y explicación en YouTube: **[https://youtu.be/cM2uzWRElpU](https://youtu.be/cM2uzWRElpU)**. Guion de referencia: [docs/GUION_VIDEO.md](docs/GUION_VIDEO.md).
 - **E4:** artículo en formato IEEE: [PDF](docs/Informe_IEEE_Servidor_Bajo_Estres.pdf) · [Word](docs/Informe_IEEE_Servidor_Bajo_Estres.docx).
-- **E5:** informe de evidencias de monitoreo con capturas etiquetadas y el registro `evidencias/registros/vmstat_estres.txt` como anexo: [PDF](docs/Informe_Evidencias_E5.pdf) · [Word](docs/Informe_Evidencias_E5.docx).
+- **E5:** informe de evidencias de monitoreo con capturas etiquetadas y los registros `.txt` de `evidencias/registros/` como anexo: [PDF](docs/Informe_Evidencias_E5.pdf) · [Word](docs/Informe_Evidencias_E5.docx).
 
 ## Alcance de las mediciones
 
-Las capturas de `evidencias/` corresponden a las pruebas del 14 de diciembre de 2026 (equipo con WSL 2, 4 núcleos lógicos y 3.83 GiB de RAM). Se documentan de forma explícita sus límites:
+Las capturas y registros de `evidencias/` corresponden a dos tandas de pruebas (equipo con WSL 2, 4 núcleos lógicos y 3.83 GiB de RAM): la del 14 de diciembre de 2026 (reposo, estrés combinado y recuperación) y la del 17 de diciembre de 2026 (cada mecanismo web por separado con `pg_stat_activity` y `pg_locks`, `iostat` en recuperación y un intento de medida de gestión). Sus límites se documentan de forma explícita:
 
-- No se aplicó una medida de optimización con medición antes y después; las medidas candidatas (`renice -n 10`, `docker update --cpus 1.0`, `docker update --memory 3g`) quedan como recomendación.
-- No hay capturas de `pg_stat_activity` ni `pg_locks` durante el estrés.
-- No hay una corrida aislada de solo aplicación web ni de solo notebook.
-- No existe una captura real de `iostat` en recuperación.
-- El único registro de texto de las pruebas es `evidencias/registros/vmstat_estres.txt`.
-
-Los scripts de `scripts/` permiten generar estos registros en una nueva ejecución.
+- No hay una captura con la aplicación web y el notebook activos a la vez que incluya `pg_stat_activity`, `iostat` y `docker stats` en el mismo minuto (`scripts/captura_paralela.sh` está pensado para eso).
+- No hay una corrida aislada del notebook con monitoreo del sistema.
+- No hay una medida de gestión con efecto atribuible: las dos ejecuciones de `renice` se hicieron sin carga y la caída de `estres_app` tras `docker update --cpus 0.5` no puede atribuirse al límite (ver el informe IEEE, Tabla VI).
+- El Query Flood terminó con 0 consultas correctas en las dos tandas, aunque PostgreSQL mostró 20 consultas activas.
+- Los registros `.txt` del 17 de diciembre están en `evidencias/registros/` (inventario en la sección 5 del informe E5).
 
 ## Solución de problemas
 
