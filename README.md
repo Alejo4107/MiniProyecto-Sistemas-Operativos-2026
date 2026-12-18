@@ -20,7 +20,7 @@ Universidad del Valle, Sede Tuluá · Ingeniería de Sistemas · Sistemas Operat
 
 🎥 **[Ver el video en YouTube](https://youtu.be/cM2uzWRElpU?si=Oi0FQ9Ieew2FLONv)**
 
-Presentación de los integrantes, estado de reposo, mecanismos de estrés, entrenamiento del notebook, ejecución simultánea y recuperación.
+Presentación de los integrantes, estado de reposo, mecanismos de estrés, entrenamiento del notebook y recuperación. La ejecución simultánea se intentó, pero no se conserva evidencia sincronizada completa debido a un crasheo severo del equipo; véase [el cierre final](docs/CIERRE_FINAL.md).
 ## Contenido
 
 - [Arquitectura](#arquitectura)
@@ -180,16 +180,9 @@ python3 scripts/resumen_metricas.py evidencias/registros/simultaneo_*
 python3 scripts/construir_informes.py    # genera los Word y PDF de E4 y E5 desde docs/ (python-docx y LibreOffice)
 ```
 
-## Ejecución simultánea y recuperación
+## Ejecución y recuperación
 
-La secuencia completa para la demostración se encuentra en [docs/GUIA_EJECUCION.md](docs/GUIA_EJECUCION.md). En términos generales:
-
-1. Registrar el estado de reposo.
-2. Probar la aplicación web y sus mecanismos de manera controlada.
-3. Ejecutar el notebook de entrenamiento.
-4. Mantener activas ambas cargas durante el escenario simultáneo y observar CPU, RAM, swap, disco, conexiones y latencia.
-5. Aplicar y documentar una medida de gestión/optimización.
-6. Detener las cargas y registrar el estado de recuperación.
+La guía de ejecución se encuentra en [docs/GUIA_EJECUCION.md](docs/GUIA_EJECUCION.md). Se documentaron el estado de reposo, los mecanismos web por separado, el entrenamiento del notebook y la recuperación. La ejecución simultánea se intentó durante el desarrollo, pero un crasheo severo del equipo impidió conservar una captura sincronizada completa; se decidió no repetirla. Esta limitación se declara en [docs/CIERRE_FINAL.md](docs/CIERRE_FINAL.md) y en los informes.
 
 La optimización que se documente debe corresponder a una acción realmente aplicada y observada. El notebook actual utiliza `IMG_SIZE=750`, `BATCH_SIZE=1` y `num_workers=0`; estos son ajustes de configuración presentes en el archivo, no una medición de mejora por sí solos.
 
@@ -221,7 +214,8 @@ La optimización que se documente debe corresponder a una acción realmente apli
 ├── docs/
 │   ├── GUIA_EJECUCION.md
 │   ├── GUION_VIDEO.md
-│   ├── CAPTURAS_PENDIENTES.md   # Inventario de evidencias y lo que falta tomar
+│   ├── CAPTURAS_PENDIENTES.md   # Inventario final y limitaciones declaradas
+│   ├── CIERRE_FINAL.md          # Alcance y cierre de la entrega
 │   ├── INFORME_IEEE_BASE.md
 │   ├── INFORME_EVIDENCIAS_BASE.md
 │   ├── Informe_IEEE_Servidor_Bajo_Estres.(pdf|docx)   # Entregable E4
@@ -244,9 +238,9 @@ El PDF del curso solicita cinco entregables: aplicación web (E1), video narrado
 
 Las capturas y registros de `evidencias/` corresponden a dos tandas de pruebas (equipo con WSL 2, 4 núcleos lógicos y 3.83 GiB de RAM): la del 14 de diciembre de 2026 (reposo, estrés combinado y recuperación) y la del 17 de diciembre de 2026 (cada mecanismo web por separado con `pg_stat_activity` y `pg_locks`, `iostat` en recuperación y un intento de medida de gestión). Sus límites se documentan de forma explícita:
 
-- No hay una captura con la aplicación web y el notebook activos a la vez que incluya `pg_stat_activity`, `iostat` y `docker stats` en el mismo minuto (`scripts/captura_paralela.sh` está pensado para eso).
-- No hay una corrida aislada del notebook con monitoreo del sistema.
-- No hay una medida de gestión con efecto atribuible: las dos ejecuciones de `renice` se hicieron sin carga y la caída de `estres_app` tras `docker update --cpus 0.5` no puede atribuirse al límite (ver el informe IEEE, Tabla VI).
+- La ejecución simultánea se intentó, pero un crasheo severo del equipo impidió conservar una captura completa y sincronizada. Se decidió no repetir el escenario.
+- Se conserva la salida del notebook, pero no una corrida aislada con todas las métricas del sistema capturadas simultáneamente.
+- No hay una medida de gestión con efecto de rendimiento atribuible. El script `renice` corregido identificó `jupyter-lab`, pero la acción registrada no demuestra una mejora bajo carga.
 - El Query Flood terminó con 0 consultas correctas en las dos tandas, aunque PostgreSQL mostró 20 consultas activas.
 - Los registros `.txt` del 17 de diciembre están en `evidencias/registros/` (inventario en la sección 5 del informe E5).
 
@@ -261,3 +255,8 @@ Las capturas y registros de `evidencias/` corresponden a dos tandas de pruebas (
 ## Alcance y seguridad
 
 Este proyecto es un laboratorio académico, no un servicio endurecido para producción. Las rutas que activan carga no implementan autenticación. Mantenga los puertos enlazados a un entorno local controlado y no despliegue la aplicación abierta a redes públicas.
+
+
+## Cierre de la entrega
+
+El alcance final, la explicación del crasheo durante el intento simultáneo y las limitaciones aceptadas se documentan en [docs/CIERRE_FINAL.md](docs/CIERRE_FINAL.md). El inventario de evidencias queda cerrado en [docs/CAPTURAS_PENDIENTES.md](docs/CAPTURAS_PENDIENTES.md); las limitaciones descritas no son tareas pendientes de repetición.
