@@ -21,6 +21,7 @@ Universidad del Valle, Sede Tuluá · Ingeniería de Sistemas · Sistemas Operat
 🎥 **[Ver el video en YouTube](https://youtu.be/cM2uzWRElpU?si=Oi0FQ9Ieew2FLONv)**
 
 Presentación de los integrantes, estado de reposo, mecanismos de estrés, entrenamiento del notebook y recuperación. La ejecución simultánea se intentó, pero no se conserva evidencia sincronizada completa debido a un crasheo severo del equipo; véase [el cierre final](docs/CIERRE_FINAL.md).
+
 ## Contenido
 
 - [Arquitectura](#arquitectura)
