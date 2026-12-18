@@ -28,7 +28,7 @@ Se conserva la salida del notebook y sus gráficas. No se conserva una corrida i
 El script scripts/optimizar.py fue corregido para localizar jupyter-lab. La ejecución registrada confirma que el proceso fue identificado, pero ya tenía prioridad NI 10. Las mediciones antes/después se realizaron con baja carga y no demuestran una mejora atribuible a renice. Se reporta como acción aplicada y verificada, no como mejora de rendimiento comprobada.
 
 ### Query Flood
-Las observaciones de PostgreSQL muestran consultas activas, pero los registros finales reportan cero consultas completadas correctamente en las corridas descritas.
+Las observaciones de PostgreSQL muestran consultas activas y esperas. En la corrida individual instrumentada final del 17 de diciembre se registró 1 operación correcta y 24 errores; las corridas iniciales con 0 operaciones correctas se describen por separado en el informe E5.
 
 ### Comparación entre sesiones
 Las capturas del 14 y 17 de diciembre pertenecen a sesiones distintas y no deben interpretarse como si todas las herramientas hubieran medido el mismo instante.
