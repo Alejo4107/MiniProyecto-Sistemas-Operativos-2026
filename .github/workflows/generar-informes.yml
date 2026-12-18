@@ -1,6 +1,7 @@
 name: Generar informes Word y PDF
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
