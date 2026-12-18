@@ -184,6 +184,19 @@ Documentar visualmente el comportamiento del sistema en reposo, durante la gener
 
 Dos ejecuciones previas con `scripts/optimizar.py --medida renice` (`registros/optimizado_20261217_183546/` y `registros/optimizado_20261217_221227/`) se hicieron sin carga (`estres_app` en 0.00 % en los `antes/docker_stats.txt`); la primera cambió la prioridad del PID 1578 de 0 a 10 y la segunda dejó el PID 1687 en 10 (ya tenía prioridad 10). Sus archivos `comparacion.md` no contienen una comparación numérica. Por eso no se reporta una mejora medida.
 
+### 3.8 Corridas finales instrumentadas (17 dic)
+
+Además de las capturas de las Figuras 25–31, se conservaron registros de corridas individuales posteriores con 10 conexiones y duración configurada de 60 s. Estos resultados no deben confundirse con las capturas anteriores del panel:
+
+| Mecanismo | Parámetros | Resultado final | Observación |
+|---|---|---|---|
+| HTTP Flood | 10 conexiones, 60 s, 10 000 iteraciones | 419 correctas, 0 errores; promedio 1 439 ms | CPU 74.5 %, RAM 30.9 %, load average 2.76; `docker_stats_http.txt` y `metrics_http.txt`. |
+| Query Flood | 10 conexiones, 60 s | 1 correcta, 24 errores; promedio 32 547 ms | Se observaron consultas activas y esperas en PostgreSQL; `postgres_query/pg_activity_query.txt`. |
+| Insert Flood | 10 conexiones, 60 s, lote 1 000 | 844 correctas, 0 errores; promedio 714 ms | `INSERT` activos y esperas `Lock/extend`; `postgres_query/pg_activity_insert.txt`. |
+| Lock Contention | 10 conexiones, 60 s, retención 2 000 ms | 33 correctas, 0 errores; promedio 21 388 ms | 9 solicitudes `ShareLock` no concedidas; `postgres_query/pg_locks_query.txt`. |
+
+Son corridas individuales, no una prueba simultánea con el notebook.
+
 ## 4. Análisis por herramienta
 
 **htop.** En reposo el load average es 0.38 y los núcleos están entre 2 % y 5 %. Durante el estrés los cuatro núcleos quedan entre 95.1 % y 98.1 % y el load average sube a 7.60, cerca del doble de los 4 núcleos lógicos, lo que indica una cola de procesos que espera CPU. En recuperación el load average baja a 1.02, aunque el swap permanece en uso (300 MB). La vista de árbol capturada no deja ver el proceso Python causante; este se identificó con docker stats.
@@ -199,6 +212,8 @@ Dos ejecuciones previas con `scripts/optimizar.py --medida renice` (`registros/o
 **pg_stat_activity y pg_locks.** Query Flood: 20 sesiones `active` de unos 39 s sin evento de espera (Figura 27). Insert Flood: 10 `INSERT` activos con `Lock/extend` (5), `IO/DataFileWrite` (4) y `IO/DataFileExtend` (1). Lock Contention: 19 sesiones en `Lock` (18 `tuple`, 1 `transactionid`) y 16 `ShareLock` no concedidos (Figura 31). El reposo del 17 de diciembre (`reposo_20261217_222531/pg_stat_activity_locks.txt`) muestra 0 sesiones activas y solo 2 bloqueos concedidos de la propia consulta. No hay `pg_stat_activity` de la ejecución combinada con el notebook.
 
 **Query Flood.** En las dos tandas el contador terminó con 0 correctas (14 dic: 40 errores; 17 dic: 20 errores con 73 474 ms promedio, mayor que los 60 s configurados), aunque en PostgreSQL se vieron 20 consultas activas. **Causa más coherente con las mediciones:** el equipo (4 núcleos y 3.83 GiB de RAM compartidos entre cuatro contenedores y WSL 2) no alcanza a terminar 20 consultas pesadas simultáneas dentro de los 60 s; el cuello de botella fue la CPU (99.2 %, load average 18.71) y no la RAM (37.5 % en el panel), aunque la poca memoria limita la caché de PostgreSQL. Las consultas que siguen en curso al terminar el temporizador se cuentan como errores. No se confirmó con `docker logs estres_app`.
+
+**Corridas finales instrumentadas.** En una tanda individual posterior con 10 conexiones por mecanismo, HTTP Flood terminó con 419 respuestas correctas y 0 errores (1 439 ms promedio); Query Flood con 1 correcta y 24 errores (32 547 ms); Insert Flood con 844 correctas y 0 errores (714 ms); y Lock Contention con 33 correctas y 0 errores (21 388 ms). Los registros de PostgreSQL confirman actividad durante Query, Insert y Lock. Son resultados de corridas separadas, no una prueba combinada con el notebook.
 
 **Reposo del 17 de diciembre.** `vmstat` (18 muestras de 2 s, excluyendo la primera): `r` máx. 15, `us` promedio 14.5 %, `sy` 17.7 %, `id` 64.8 %, `wa` promedio 3.2 % (máx. 37 %), `swpd` constante en 748 KB y `si` = `so` = 0. Latencia de `/api/metrics`: 51.6 ms promedio (14.0–201.8 ms, 18 muestras). `docker stats` (7 muestras): `estres_postgres` promedio 10.44 % (máx. 31.76 %), `estres_jupyter` 9.19 % (máx. 63.97 %) y `estres_app` 4.99 %. Este reposo no es limpio porque las propias herramientas de monitoreo generaban actividad; debe usarse con esa advertencia.
 
@@ -222,7 +237,7 @@ Todos los registros están en `evidencias/registros/`:
 | `optim_antes_docker_stats.txt`, `optim_accion.txt`, `optim_despues_docker_stats.txt` | `docker stats` antes y después de `docker update --cpus 0.5 estres_app` | Medida de gestión, 17 dic |
 | `optimizado_20261217_183546/`, `optimizado_20261217_221227/` | `antes/` y `despues/` (`docker_stats`, `docker_ps`, `vmstat`), `accion.txt`, `comparacion.md` | `renice`, sin carga, 17 dic |
 
-El primer bloque de `iostat` y la primera fila de `vmstat` de cada archivo son promedios desde el arranque. Siguen sin existir `.txt` de la ejecución combinada del notebook y la aplicación con `iostat`, `docker stats` y `pg_stat_activity`, ni de una corrida aislada del notebook.
+El primer bloque de `iostat` y la primera fila de `vmstat` de cada archivo son promedios desde el arranque. Existen registros de las corridas web individuales y de actividad de PostgreSQL; no existen registros sincronizados completos de la ejecución combinada con el notebook ni una corrida aislada del notebook acompañada por todas las métricas del sistema.
 
 ## 6. Tabla comparativa de resultados
 
@@ -238,6 +253,10 @@ El primer bloque de `iostat` y la primera fila de `vmstat` de cada archivo son p
 | Solo Lock Contention (17 dic) | 95.6 (dashboard) | 33.8 (dashboard) | 3.67 (dashboard) | n/d | n/d | 20 (dashboard); 19 en `Lock` | Figuras 30 y 31 |
 | Optimizado (17 dic) | `estres_app` 106.94 → 1.24 (docker stats); no atribuible al límite | n/d | n/d | n/d | n/d | n/d | Figura 32 |
 | Recuperación (17 dic) | 8.7 (dashboard); `%idle` 40.56–86.12 (iostat) | 30.3 (dashboard) | 1.52 (dashboard) | n/d | 0.00 (iostat, 7 intervalos) | 0 (dashboard) | Figura 24; `metrics_recuperacion.txt` |
+| HTTP Flood final (17 dic) | 74.5 (API metrics) | 30.9 (API metrics) | 2.76 (API metrics) | n/d | n/d | n/d | `metrics_http.txt`; 419 ok, 0 errores |
+| Query Flood final (17 dic) | n/d | n/d | n/d | n/d | n/d | Consultas activas observadas en PostgreSQL | `postgres_query/pg_activity_query.txt`; 1 ok, 24 errores |
+| Insert Flood final (17 dic) | n/d | n/d | n/d | n/d | n/d | INSERT activos y esperas Lock/extend | `postgres_query/pg_activity_insert.txt`; 844 ok, 0 errores |
+| Lock Contention final (17 dic) | n/d | n/d | n/d | n/d | n/d | 9 ShareLock no concedidos | `postgres_query/pg_locks_query.txt`; 33 ok, 0 errores |
 
 Los porcentajes de RAM de htop y del dashboard difieren porque el kernel y la aplicación calculan la memoria usada de forma distinta; en cada celda se indica la fuente. Las filas del 17 de diciembre provienen de capturas sin hora visible y, en cada mecanismo, el panel y PostgreSQL se consultaron en momentos distintos de la corrida.
 
@@ -263,17 +282,9 @@ Los porcentajes de RAM de htop y del dashboard difieren porque el kernel y la ap
 - Versiones de Docker y Compose y la distribución Linux no son visibles en las capturas.
 - La RAM de WSL (3.83 GiB) está por debajo de los 8 GB recomendados en el enunciado.
 
-## 7.1 Cómo completar lo pendiente con los scripts del repositorio
+## 7.1 Estado de cierre
 
-Cada pendiente se cierra con una ejecución real; los scripts solo guardan la salida de las herramientas, no la modifican:
-
-| Pendiente | Comando | Archivos que genera |
-|---|---|---|
-| Ejecución combinada con `pg_stat_activity`, `iostat` y `docker stats` en el mismo minuto | `scripts/captura_paralela.sh simultaneo 300` con ambas cargas activas | `vmstat.txt`, `iostat.txt`, `docker_stats.txt`, `latencia.txt`, `pg_stat_activity_locks.txt` |
-| Solo notebook | `scripts/captura_paralela.sh notebook 120` con solo el entrenamiento | ídem |
-| Medida de gestión con carga activa | `python3 scripts/optimizar.py --medida cpus --ventana 60` (o `renice`, `memoria`) mientras ambas cargas corren | `antes/`, `despues/`, `comparacion.md` |
-| Distribución Linux y versiones de Docker/Compose | `python3 scripts/capturar_escenario.py <escenario>` | `entorno.txt` |
-| Tablas min/máx/promedio | `python3 scripts/resumen_metricas.py evidencias/registros/<carpeta>` | salida Markdown lista para pegar |
+No quedan capturas adicionales planificadas para esta versión. La ejecución simultánea completa no se repite debido al bloqueo severo ocurrido durante el intento y a la ausencia de registros sincronizados verificables. La salida del notebook y las pruebas web individuales se conservan y se describen por separado. Estas limitaciones son parte del alcance declarado, no tareas pendientes.
 
 ## 8. Anexos
 
