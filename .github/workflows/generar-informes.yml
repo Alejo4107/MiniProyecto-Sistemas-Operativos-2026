@@ -1,0 +1,50 @@
+name: Generar informes Word y PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/INFORME_IEEE_BASE.md"
+      - "docs/INFORME_EVIDENCIAS_BASE.md"
+      - "scripts/construir_informes.py"
+      - ".github/workflows/generar-informes.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar LibreOffice y dependencias
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreoffice-writer
+          python -m pip install --upgrade pip
+          python -m pip install python-docx Pillow
+
+      - name: Regenerar documentos
+        run: |
+          rm -f docs/Informe_IEEE_Servidor_Bajo_Estres.pdf
+          rm -f docs/Informe_Evidencias_E5.pdf
+          python scripts/construir_informes.py
+
+      - name: Publicar Word y PDF actualizados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/Informe_IEEE_Servidor_Bajo_Estres.docx docs/Informe_IEEE_Servidor_Bajo_Estres.pdf docs/Informe_Evidencias_E5.docx docs/Informe_Evidencias_E5.pdf
+          if git diff --cached --quiet; then
+            echo "Los informes ya estaban actualizados."
+          else
+            git commit -m "Regenera informes E4 y E5 desde Markdown"
+            git push
+          fi
